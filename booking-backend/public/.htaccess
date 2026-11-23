@@ -1,0 +1,2 @@
+# Preserve the staff API's bearer token under the PHP handler.
+SetEnvIfNoCase Authorization "^(.+)$" HTTP_AUTHORIZATION=$1

@@ -1,0 +1,423 @@
+---
+import '../styles/global.css';
+import Photo from '../components/Photo.astro';
+import { site, stays, included, activities, cafe, nearby, faqs, gallery, moments } from '../data/site';
+
+const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
+const fromPrice = Math.min(...stays.map((s) => s.price.offSeason));
+const navLinks = [
+  ['#camp', 'The Camp'],
+  ['#stays', 'Stays'],
+  ['#anma', 'Anma Café'],
+  ['#evenings', 'Evenings & Play'],
+  ['#around', 'Around Ooty'],
+  ['#faq', 'Good to Know'],
+  ['#contact', 'Contact'],
+];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Campground',
+  name: site.fullName,
+  description: site.description,
+  telephone: site.phone.tel,
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${site.address.line1}`,
+    addressLocality: 'Ooty',
+    addressRegion: 'Tamil Nadu',
+    postalCode: '643001',
+    addressCountry: 'IN',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.address.lat, longitude: site.address.lng },
+  checkinTime: '14:00',
+  checkoutTime: '11:00',
+  priceRange: `${inr(fromPrice)}–${inr(Math.max(...stays.map((s) => s.price.season)))}`,
+  sameAs: [site.instagram.url],
+};
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{site.fullName} — Hobbit Holes, Teepees & Camping in Ooty</title>
+  <meta name="description" content={site.description} />
+  <meta name="theme-color" content="#16241f" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+
+<header class="header">
+  <button class="menu-btn" id="menu-open" aria-controls="menu" aria-expanded="false">
+    <span class="bars" aria-hidden="true"><span></span><span></span></span>
+    <span>Menu</span>
+  </button>
+  <a href="#top" class="wordmark" aria-label={`${site.fullName} — home`}>
+    <small>{site.place}</small>
+    <span>{site.name}</span>
+  </a>
+  <a href="#reserve" class="btn-accent">Book</a>
+</header>
+
+<div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Site menu">
+  <div class="menu-top">
+    <span>{site.name}</span>
+    <button class="menu-close" id="menu-close">Close ✕</button>
+  </div>
+  <div class="menu-grid">
+    <nav>
+      {navLinks.map(([href, label]) => <a href={href} data-close>{label}</a>)}
+    </nav>
+    <div class="menu-info">
+      <div><span class="label">Find us</span><a href={site.address.mapsUrl} target="_blank" rel="noopener">{site.address.line1}, {site.address.line2}</a></div>
+      <div><span class="label">Call</span><a href={`tel:${site.phone.tel}`}>{site.phone.display}</a></div>
+      <div><span class="label">Write</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+      <div><span class="label">Follow</span><a href={site.instagram.url} target="_blank" rel="noopener">{site.instagram.handle}</a></div>
+    </div>
+  </div>
+</div>
+
+<main>
+<!-- HERO -->
+<section id="top" class="hero">
+  <div class="hero-media">
+    <Photo name="hero-pods-dusk" alt="Hobbit Hole cabins in a row at dusk, one door open and lit" eager sizes="100vw" widths={[800, 1280, 1920, 2400]} position="60% 50%" />
+  </div>
+  <video class="hero-video" data-src="/video/sunset-2021.mp4" poster="/video/sunset-2021-poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <div class="hero-copy">
+    <span class="eyebrow">{site.tagline}</span>
+    <h1>A hillside camp in the blue <em>Nilgiris</em></h1>
+  </div>
+  <a href="#camp" class="scroll-cue">Scroll</a>
+</section>
+
+<!-- BOOKING BAR -->
+<section id="reserve" class="booking" aria-label="Check availability" data-whatsapp={site.whatsapp} data-email={site.email}>
+  <div class="wrap">
+    <form id="booking-form">
+      <fieldset class="booking-row" aria-label="Stay details">
+        <label class="field"><span class="label">Arrival</span><input type="date" name="arrive" required /></label>
+        <label class="field"><span class="label">Departure</span><input type="date" name="depart" required /></label>
+        <label class="field"><span class="label">Stay</span>
+          <select name="stay">
+            {stays.map((s) => <option value={s.id}>{s.name}</option>)}
+          </select>
+        </label>
+        <div class="field fixed"><span class="label" id="adults-label">Adults</span>
+          <div class="stepper" role="group" aria-labelledby="adults-label">
+            <button type="button" data-step="-1" aria-label="Fewer adults">−</button>
+            <output name="adults" aria-live="polite">2</output>
+            <button type="button" data-step="1" aria-label="More adults">+</button>
+          </div>
+        </div>
+        <label class="field fixed"><span class="label">Children under 8</span>
+          <select name="children">
+            {Array.from({ length: 7 }, (_, n) => <option value={n} disabled={n > 2}>{n}</option>)}
+          </select>
+        </label>
+        <div class="booking-row booking-ages" id="booking-ages" hidden></div>
+        <button class="btn-ink" type="submit">Check availability</button>
+      </fieldset>
+    </form>
+    <div class="booking-result" id="booking-result" hidden>
+      <div role="status" aria-atomic="true">
+        <div class="summary" id="booking-summary"></div>
+        <div class="note" id="booking-note"></div>
+      </div>
+      <div class="booking-actions" id="booking-enquiry" hidden>
+        <a class="primary" id="wa-link" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">Enquire on WhatsApp</a>
+        <a href={`tel:${site.phone.tel}`}>Call us</a>
+        <a id="mail-link" href={`mailto:${site.email}`}>Email</a>
+      </div>
+      <form id="booking-details" method="post" hidden>
+        <fieldset class="booking-row" aria-label="Guest details">
+          <label class="field"><span class="label">Full name</span><input name="guestName" autocomplete="name" maxlength="120" required /></label>
+          <label class="field"><span class="label">Email</span><input name="guestEmail" type="email" autocomplete="email" maxlength="254" required /></label>
+          <label class="field"><span class="label">Phone</span><input name="guestPhone" type="tel" autocomplete="tel" maxlength="24" required /></label>
+        </fieldset>
+        <div class="booking-actions booking-footer">
+          <button class="btn-ink" type="submit">Confirm booking</button>
+          <span>Payment is arranged with the property.</span>
+        </div>
+      </form>
+      <div class="booking-actions" id="booking-help" hidden>
+        <a href={`tel:${site.phone.tel}`}>Call reservations</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE CAMP -->
+<section id="camp" class="section">
+  <div class="wrap split">
+    <div class="stack intro">
+      <span class="eyebrow">The Camp</span>
+      <h2 class="h2">Five acres on the edge of <em>Fern Hill</em></h2>
+      <p>Since {site.since} Aventura has been the place in Ooty to sleep a little closer to the outdoors. Twenty cabins and a meadow of tents share a hillside of eucalyptus and pine, a short drive and a world away from town. Days are for cycling, archery and walking the trails; evenings end around the fire.</p>
+      <p>We keep it simple and keep it clean: no single-use plastic, a refillable bottle for every guest, and the Nilgiri hills on every side.</p>
+      <div class="facts">
+        <span><strong>10</strong>Hobbit Holes</span>
+        <span><strong>10</strong>Teepees</span>
+        <span><strong>30</strong>Tents</span>
+        <span><strong>1</strong>Café</span>
+      </div>
+      <a href="#stays" class="textlink">See the stays</a>
+    </div>
+    <div class="figure-pair">
+      <div class="main"><Photo name="camp-path-golden-hour" alt="Stone path through the camp at golden hour" /></div>
+      <div class="detail"><Photo name="hobbit-door" alt="The round porthole door of a Hobbit Hole" sizes="(min-width: 1000px) 25vw, 50vw" widths={[400, 700]} /></div>
+    </div>
+  </div>
+</section>
+
+<!-- VIEW BAND -->
+<section class="on-ink" aria-label="The view">
+  <div class="band-img"><Photo name="view-golden-hour" alt="Evening light over the hills from the top of the camp" sizes="100vw" widths={[800, 1280, 1920, 2400]} position="50% 60%" /></div>
+  <div class="wrap band-copy">
+    <h2>Wake up above the <em>mist</em></h2>
+    <p>Mornings start slow here. Cloud settles in the valley below Fern Hill, the birds start before you do, and on clear days you can see the blue ridges all the way to the horizon. Breakfast is on us.</p>
+  </div>
+</section>
+
+<!-- STAYS -->
+<section id="stays" class="stays">
+  <div class="bleed-wrap">
+    <div class="row-head">
+      <div class="stack">
+        <span class="eyebrow">Stays</span>
+        <h2 class="h2">Three ways to sleep <em>outside</em></h2>
+      </div>
+      <div class="arrows">
+        <button type="button" data-rail="-1" aria-label="Previous stays">←</button>
+        <button type="button" data-rail="1" aria-label="Next stays">→</button>
+      </div>
+    </div>
+  </div>
+  <div class="rail" id="stays-rail">
+    {stays.map((s) => (
+      <article class="card" id={s.id} tabindex="0">
+        <div class="card-media">
+          <Photo name={s.image} alt={s.imageAlt} sizes="(min-width: 600px) 420px, 78vw" widths={[420, 640, 840]} />
+          <div class="inside"><Photo name={s.inside} alt={s.insideAlt} sizes="(min-width: 600px) 420px, 78vw" widths={[420, 640, 840]} /></div>
+          <span class="tag">{s.units} {s.id === 'tent' ? 'tents' : 'cabins'}</span>
+        </div>
+        <div class="card-title"><h3>{s.name}</h3><span>{s.kind}</span></div>
+        <p>{s.blurb}</p>
+        <ul>
+          <li>Sleeps {s.sleeps}</li>
+          {s.features.map((f) => <li>{f}</li>)}
+        </ul>
+        <div class="price">
+          <span>From <strong>{inr(s.price.offSeason)}</strong></span>
+          <span>{inr(s.price.season)} in season · {s.price.basis}</span>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="included bleed-wrap">
+    <div class="included-box">
+      <span class="eyebrow">Every stay includes</span>
+      {included.map((i) => <span>{i}</span>)}
+    </div>
+    <p style="margin-top:12px;font-size:14px;color:#4a5752">Prices include 12% GST and may vary on holidays and special events. Washrooms are shared, 40–50 m from the cabins, with hot water.</p>
+  </div>
+</section>
+
+<!-- ANMA -->
+<section id="anma" class="section-sm cafe">
+  <div class="wrap split">
+    <div class="pair">
+      <div><video class="fill" data-src="/video/img-5533.mp4" poster="/video/img-5533-poster.jpg" muted loop playsinline preload="none" aria-label="The café on a misty monsoon day"></video></div>
+      <div><Photo name="anma-night-crop" alt="The glass-fronted café lit up at night" sizes="(min-width: 1000px) 20vw, 40vw" widths={[400, 700, 1000]} /></div>
+    </div>
+    <div class="stack">
+      <span class="eyebrow">Eat & drink</span>
+      <h2 class="h2"><em>{cafe.name}</em> {cafe.by}<small>{cafe.tagline}</small></h2>
+      <p>{cafe.story}</p>
+      <p class="aside">{cafe.daisy}</p>
+      <div class="hours"><span>{cafe.hours}</span><span>{cafe.note}</span></div>
+      <div class="links">
+        <a href={cafe.menuUrl} class="textlink" target="_blank" rel="noopener">See the menu</a>
+        <a href={`tel:${site.cafePhone.tel}`} class="textlink">Call the café</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENINGS -->
+<section id="evenings" class="section-sm on-ink evenings">
+  <div class="wrap stack" style="gap:clamp(40px,6vw,72px)">
+    <div class="head">
+      <span class="eyebrow">Evenings & play</span>
+      <h2>After <em>dark</em></h2>
+      <p>When the sun drops behind the eucalyptus the whole camp drifts towards the fire. Weekends bring a shared bonfire with music; any night can be yours with a private fire for the group. By day, there is plenty to fill the hours.</p>
+    </div>
+    <div class="trio">
+      <div><Photo name="bonfire" alt="Guests gathered around the bonfire in front of the café" sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} /></div>
+      <div><Photo name="teepees-evening" alt="A row of teepees glowing in the evening" sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} /></div>
+      <div><Photo name="cycles" alt="Bicycles lined up under the cycle shelter" sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} /></div>
+    </div>
+    <div class="acts">
+      {activities.map((a) => <div><h3>{a.name}</h3><p>{a.detail}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<!-- MOMENTS (video reel) -->
+<section class="moments" aria-label="Moments at the camp">
+  <div class="bleed-wrap row-head">
+    <div class="stack" style="gap:18px">
+      <span class="eyebrow">Moments</span>
+      <h2 class="h2">Weather, <em>changing</em></h2>
+    </div>
+    <a href={site.instagram.url} class="textlink" target="_blank" rel="noopener">More on Instagram</a>
+  </div>
+  <div class="reel">
+    {moments.map((m) => (
+      <figure>
+        <video data-src={`/video/${m.src}.mp4`} poster={`/video/${m.src}-poster.jpg`} muted loop playsinline preload="none" aria-label={m.label}></video>
+        <figcaption>{m.label}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<!-- AROUND OOTY -->
+<section id="around" class="section">
+  <div class="wrap split">
+    <div class="stack">
+      <span class="eyebrow">Around Ooty</span>
+      <h2 class="h2">Close to town, far from the <em>traffic</em></h2>
+      <p>Fern Hill sits on the quiet side of Ooty, near Lovedale. The lake, the Rose Garden and the toy train are a short drive away; ask us and we will arrange a taxi, a sightseeing day or a guide for the trails.</p>
+      <ul class="dist">
+        {nearby.map((n) => <li><span>{n.name}</span><span>{n.distance}</span></li>)}
+      </ul>
+      <a href={site.address.mapsUrl} class="textlink" target="_blank" rel="noopener">Get directions</a>
+    </div>
+    <div class="stagger">
+      <div><Photo name="mist-valley" alt="Mist rolling through the valley below the camp" sizes="(min-width: 1000px) 25vw, 50vw" widths={[400, 700, 1000]} /></div>
+      <div><Photo name="hills-dusk" alt="Pink dusk sky over the Nilgiri hills" sizes="(min-width: 1000px) 25vw, 50vw" widths={[400, 700, 1000]} /></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" aria-label="Gallery">
+  <div class="wrap">
+    <div class="stack" style="gap:18px">
+      <span class="eyebrow">Gallery</span>
+      <h2 class="h2">Life at <em>Aventura</em></h2>
+    </div>
+    <div class="grid">
+      {gallery.map((g) => (
+        <div>
+          <Photo name={g.src} alt={g.alt} sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="section-sm faq">
+  <div class="wrap faq-grid">
+    <div class="stack">
+      <span class="eyebrow">Good to know</span>
+      <h2 class="h2">Before you <em>pack</em></h2>
+      <p>Glamping in the hills is part cabin, part camping. Here is what guests ask us most.</p>
+      <a href="#contact" class="textlink">Ask us anything</a>
+    </div>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="contact" class="footer on-ink">
+  <div class="wrap">
+    <div class="footer-brand">
+      <span class="name">{site.fullName}</span>
+      <span>{site.address.line1} · {site.address.line2} · {site.address.region}</span>
+      <span><a href={`tel:${site.phone.tel}`}>{site.phone.display}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></span>
+    </div>
+    <div class="footer-cols">
+      <div><span class="label">Stay</span>{stays.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}</div>
+      <div><span class="label">Camp</span><a href="#camp">About</a><a href="#evenings">Activities</a><a href="#anma">Anma Café</a></div>
+      <div><span class="label">Plan</span><a href="#reserve">Check availability</a><a href="#around">Getting here</a><a href="#faq">Good to know</a></div>
+      <div><span class="label">Times</span><span>Check-in {site.checkIn}</span><span>Check-out {site.checkOut}</span></div>
+    </div>
+    <div class="legal">
+      <span>© {new Date().getFullYear()} {site.fullName}, Ooty</span>
+      <a href={site.instagram.url} target="_blank" rel="noopener">Instagram {site.instagram.handle}</a>
+    </div>
+  </div>
+</footer>
+
+<aside class="offer" id="offer" data-visible="false" aria-label="Weekend bonfires">
+  <button class="offer-close" id="offer-close" aria-label="Dismiss">✕</button>
+  <span class="eyebrow">Every weekend</span>
+  <span class="title">Bonfire <em>nights</em></span>
+  <span class="body">Shared fire and music, Friday to Sunday from 8 pm. Included with every stay.</span>
+  <a href="#reserve" class="textlink">Book a weekend</a>
+</aside>
+
+<script>
+  import '../scripts/booking.js';
+</script>
+<script is:inline>
+(() => {
+  const $ = (s) => document.querySelector(s);
+
+  // ----- menu -----
+  const menu = $('#menu'), openBtn = $('#menu-open');
+  const setMenu = (open) => {
+    menu.hidden = !open; openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) $('#menu-close').focus();
+    updateOffer();
+  };
+  openBtn.addEventListener('click', () => setMenu(true));
+  $('#menu-close').addEventListener('click', () => setMenu(false));
+  menu.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+
+  // ----- stays rail -----
+  const rail = $('#stays-rail');
+  document.querySelectorAll('[data-rail]').forEach((b) => b.addEventListener('click', () => {
+    rail.scrollBy({ left: Number(b.dataset.rail) * Math.min(rail.clientWidth * 0.8, 460), behavior: 'smooth' });
+  }));
+
+  // ----- offer card -----
+  const offer = $('#offer'); let offerClosed = false;
+  function updateOffer() {
+    const show = !offerClosed && menu.hidden && window.scrollY > window.innerHeight * 0.6;
+    offer.dataset.visible = String(show);
+  }
+  $('#offer-close').addEventListener('click', () => { offerClosed = true; updateOffer(); });
+  window.addEventListener('scroll', updateOffer, { passive: true }); updateOffer();
+
+  // ----- videos: load + play only when visible, respect reduced motion -----
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll('video[data-src]');
+  const io = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
+    if (getComputedStyle(v).display === 'none') return;
+    if (isIntersecting) {
+      if (!v.src) { v.src = v.dataset.src; }
+      if (!reduce) v.play().catch(() => {});
+    } else v.pause();
+  }), { rootMargin: '200px 0px' });
+  vids.forEach((v) => io.observe(v));
+})();
+</script>
+</body>
+</html>
