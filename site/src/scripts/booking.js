@@ -1,3 +1,5 @@
+import { ApiError, createClient, fromPrices, guestsPerRoom, nightsBetween, replyTotalPaise, roomsFor } from './wiseorder.js';
+
 const section = document.querySelector('#reserve');
 const search = section.querySelector('#booking-form');
 const searchFields = search.querySelector('fieldset');
@@ -18,12 +20,33 @@ const adultCount = search.elements.namedItem('adults');
 const adultButtons = [...search.querySelectorAll('[data-step]')];
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 const dayMs = 86_400_000;
-const apiUrl = import.meta.env.PUBLIC_BOOKING_API_URL || '/api/booking.php';
+const apiUrl = import.meta.env.PUBLIC_WISEORDER_API_URL;
+const shop = import.meta.env.PUBLIC_WISEORDER_SHOP;
+// Enquiry only (WhatsApp / call / email) unless WiseOrder is configured and booking is not switched off.
+const bookingOff = import.meta.env.PUBLIC_BOOKING_API_URL === 'off' || !apiUrl || !shop;
+const api = bookingOff ? null : createClient({ base: apiUrl, shop });
+
+// The room cards' "From ₹… / night" follow the prices set in the WiseOrder
+// dashboard. If WiseOrder can't be reached, the printed prices stay.
+const wholeRupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+if (api) {
+    api.page().then((page) => {
+        for (const [code, rupees] of Object.entries(fromPrices(page))) {
+            const el = document.querySelector(`#${code} [data-amount]`);
+            if (!el) continue;
+            el.dataset.amount = String(rupees);
+            const show = () => { el.textContent = wholeRupees.format(rupees); };
+            show();
+            setTimeout(show, 2500); // after the cards' count-up, which may have started from the old price
+        }
+    }).catch(() => { /* the printed prices stay */ });
+}
 
 let adults = 2;
 let quote = null;
 let searchVersion = 0;
 let pending = null;
+let held = null;
 
 const hotelDate = new Intl.DateTimeFormat('en-CA', {
     year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Kolkata',
@@ -81,6 +104,7 @@ function showResult(title, message, { showDetails = false, showEnquiry = false, 
 
 function invalidateSearch() {
     searchVersion += 1;
+    if (!pending) releaseHold();
     quote = null;
     result.hidden = true;
     details.hidden = true;
@@ -97,49 +121,60 @@ function prepareEnquiry(stay, name) {
     section.querySelector('#mail-link').href = `mailto:${section.dataset.email}?subject=Booking%20enquiry&body=${encodeURIComponent(message)}`;
 }
 
-async function bookingRequest(action, { query = {}, payload, key } = {}) {
-    const endpoint = new URL(apiUrl, window.location.origin);
-    endpoint.search = new URLSearchParams({ action, ...query });
-    const response = await fetch(endpoint, {
-        method: payload ? 'POST' : 'GET',
-        headers: payload ? { 'Content-Type': 'application/json', 'Idempotency-Key': key } : undefined,
-        body: payload ? JSON.stringify(payload) : undefined,
-        signal: AbortSignal.timeout(15000),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-        throw Object.assign(new Error(data.error?.message), { code: data.error?.code });
-    }
-    return data;
+function releaseHold() {
+    if (!held) return;
+    const { hold } = held;
+    held = null;
+    api?.release(hold).catch(() => {});
 }
 
 async function checkAvailability(stay, name, notice = '') {
     const version = ++searchVersion;
     quote = null;
-    showResult('Checking availability…', notice);
+    releaseHold();
     prepareEnquiry(stay, name);
+    if (bookingOff) {
+        showResult('Please enquire about your stay', 'Message or call reservations to check these dates.', { showEnquiry: true });
+        return;
+    }
+    showResult('Checking availability…', notice);
     try {
-        const availability = await bookingRequest('availability', {
-            query: { checkIn: stay.checkIn, checkOut: stay.checkOut, units: stay.units },
-        });
-        if (version !== searchVersion) return;
-        const room = availability.rooms.find(({ roomType }) => roomType === stay.roomType);
-        const enquiryOnly = { showEnquiry: true };
-        if (!availability.publicBookingsEnabled) {
-            showResult('Please enquire about your stay', 'Contact reservations to check your dates.', enquiryOnly);
-        } else if (room.availableUnits < stay.units) {
-            showResult(`${name} is unavailable for these dates`, 'Try another stay type or change your dates.', enquiryOnly);
-        } else if (!room.bookable) {
-            showResult('Please enquire about these dates', 'Contact reservations for a rate.', enquiryOnly);
-        } else {
-            quote = { ...stay, expectedTotalPaise: room.quote.totalPaise };
-            const units = stay.units === 1 ? name : `${stay.units} × ${name}`;
-            showResult(`${units} · ${money.format(room.quote.totalPaise / 100)} total`,
-                [notice, 'Includes breakfast.'].filter(Boolean).join(' '), { showDetails: true });
+        const categoryId = api.categoryId(await api.page(), stay.roomType);
+        if (!categoryId) {
+            showResult('Please enquire about your stay', 'Contact reservations to check your dates.', { showEnquiry: true });
+            return;
         }
-    } catch {
+        const nights = nightsBetween(stay.checkIn, stay.checkOut);
+        const guests = stay.adults + stay.childAges.length;
+        const availability = await api.availability({ from: stay.checkIn, nights, guests, rooms: stay.units });
         if (version !== searchVersion) return;
-        showResult('Availability could not be loaded', 'Try again or contact reservations.', { showEnquiry: true });
+        const offer = availability.offers.find((o) => o.category_id === categoryId);
+        if (!offer?.ok) {
+            // WiseOrder's own words for why (e.g. not enough left).
+            showResult(`${name} is unavailable for these dates`, offer?.words || 'Try another stay type or change your dates.', { showEnquiry: true });
+            return;
+        }
+        // Keep the rooms for the guest while they fill in their details.
+        const kept = await api.hold({
+            category_id: categoryId, first_night: stay.checkIn, nights, guests, rooms: stay.units,
+            guests_per_room: guestsPerRoom(stay.adults, stay.childAges),
+        });
+        if (version !== searchVersion) {
+            api.release(kept.hold).catch(() => {});
+            return;
+        }
+        held = { hold: kept.hold };
+        quote = stay;
+        const units = stay.units === 1 ? name : `${stay.units} × ${name}`;
+        showResult(`${units} · ${money.format(kept.offer.total_paise / 100)} total`,
+            [notice, kept.words, kept.pay?.words].filter(Boolean).join(' '), { showDetails: true });
+    } catch (error) {
+        if (version !== searchVersion) return;
+        if (error instanceof ApiError) {
+            showResult('These dates are not available', error.message, { showEnquiry: true });
+        } else {
+            showResult('Availability could not be loaded', 'Try again or contact reservations.', { showEnquiry: true });
+        }
     }
 }
 
@@ -169,41 +204,54 @@ search.addEventListener('submit', (event) => {
         roomType: stayChoice.value,
         adults,
         childAges,
-        units: Math.max(Math.ceil(adults / 2), childAges.length),
+        units: roomsFor(adults, childAges.length),
     };
     void checkAvailability(stay, stayChoice.selectedOptions[0].textContent);
 });
 
+window.addEventListener('pagehide', () => { if (!pending) releaseHold(); });
+
 details.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!quote || confirmButton.disabled) return;
+    if (!quote || !held || confirmButton.disabled) return;
     if (!pending) {
         const guest = Object.fromEntries(new FormData(details));
-        pending = { key: crypto.randomUUID(), payload: { ...quote, ...guest } };
+        pending = {
+            stay: quote,
+            payload: {
+                hold: held.hold, name: guest.guestName, phone: guest.guestPhone, email: guest.guestEmail,
+                notes: '', pay: 'property', guests_per_room: guestsPerRoom(quote.adults, quote.childAges),
+            },
+        };
     }
     confirmButton.disabled = true;
     confirmButton.textContent = 'Confirming…';
     setPendingControls(true);
     note.textContent = 'Saving your reservation…';
-    const { payload, key } = pending;
+    const { payload, stay } = pending;
     let keepPending = false;
     try {
-        const booked = await bookingRequest('book', { payload, key });
-        if (!booked.reference || !['confirmed', 'cancelled'].includes(booked.status)) {
-            throw new Error('Missing booking confirmation');
-        }
-        const { reference, status, checkIn, checkOut, price } = booked;
-        showResult(status === 'confirmed' ? `Booking confirmed · ${reference}` : `Booking cancelled · ${reference}`,
-            `${checkIn} to ${checkOut} · ${money.format(price.totalPaise / 100)} total. Save your booking reference.`);
+        // Sending the same hold and phone again returns the same booking, so a retry is safe.
+        const booked = await api.book(payload);
+        if (!booked.reference) throw new Error('Missing booking confirmation');
+        const total = replyTotalPaise(booked);
+        const payWords = booked.booking?.pay_words || 'You pay at the property.';
+        const when = booked.dates_words || booked.booking?.dates_words || '';
+        const detail = [when, total == null ? '' : `${money.format(total / 100)} total`].filter(Boolean).join(' · ');
+        showResult(`Booking confirmed · ${booked.reference}`,
+            `${detail ? `${detail}. ` : ''}${payWords} Save your booking reference.`);
+        held = null;
         details.reset();
         quote = null;
     } catch (error) {
-        if (['unavailable', 'price_changed', 'rate_unavailable', 'booking_closed'].includes(error.code)) {
-            const notice = error.code === 'price_changed' ? 'The price changed. Review the updated total before confirming.' : '';
-            const { guestName, guestEmail, guestPhone, expectedTotalPaise, ...stay } = payload;
-            await checkAvailability(stay, stayChoice.selectedOptions[0].textContent, notice);
-        } else if (error.code === 'invalid_input') {
-            note.textContent = error.message;
+        if (error instanceof ApiError) {
+            // WiseOrder's plain words, as-is. Rooms taken or hold ended: look again.
+            if ([404, 409, 410].includes(error.status)) {
+                held = null;
+                await checkAvailability(stay, stayChoice.selectedOptions[0].textContent, error.message);
+            } else {
+                note.textContent = error.message;
+            }
         } else {
             keepPending = true;
             showResult('Booking confirmation pending', 'Retry this booking to check its status. If the issue continues, call reservations before making another booking.',

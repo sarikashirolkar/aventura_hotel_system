@@ -1,8 +1,22 @@
 ---
 import '../styles/global.css';
 import Photo from '../components/Photo.astro';
-import { site, stays, included, activities, cafe, nearby, faqs, gallery, moments } from '../data/site';
+import Slideshow from '../components/Slideshow.astro';
+import { site, stays, included, activities, cafe, nearby, faqs, gallery, moments, paymentTerms, bulkOffer, reviews } from '../data/site';
 
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// Anma café slideshow (landscape frame; portrait originals are cropped via `position`)
+const cafeSlides = [
+  { src: 'anma-mountain-wall', caption: 'The mountain wall', alt: 'The backlit mountain wall and Anma sign above rattan banquettes', position: '48% 45%', widths: [640, 960, 1360, 1600] },
+  { src: 'anma-dusk', caption: 'Lit up at dusk', alt: 'Anma glowing at dusk beyond the lawn, fire pit and picnic benches', position: '50% 64%', widths: [480, 576] },
+  { src: 'anma-dining-room', caption: 'The dining room', alt: 'Marble tables and rattan chairs under the hand-drawn mural', position: '50% 55%', widths: [640, 960, 1280] },
+  { src: 'anma-table-detail', caption: 'Marble & blue', alt: 'A small blue planter on a marble café table', position: '50% 62%', widths: [640, 960] },
+  { src: 'anma-palms', caption: 'Laid for lunch', alt: 'Tables laid for lunch beside potted palms and the mountain mural', position: '50% 62%', widths: [480, 768] },
+  { src: 'anma-lawn', caption: 'Lawn & fire pit', alt: 'Picnic benches around the stone fire pit on the café lawn', position: '50% 68%', widths: [480, 768] },
+  { src: 'anma-interior', caption: 'Room for everyone', alt: 'The full café floor with banquettes along the mountain wall', position: '50% 55%', widths: [640, 960, 1280] },
+];
+const pub = (p: string) => base + p.replace(/^\//, '');
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 const fromPrice = Math.min(...stays.map((s) => s.price.offSeason));
 const navLinks = [
@@ -32,22 +46,23 @@ const ld = {
   geo: { '@type': 'GeoCoordinates', latitude: site.address.lat, longitude: site.address.lng },
   checkinTime: '14:00',
   checkoutTime: '11:00',
-  priceRange: `${inr(fromPrice)}–${inr(Math.max(...stays.map((s) => s.price.season)))}`,
+  priceRange: `${inr(fromPrice)}–${inr(Math.max(...stays.map((s) => s.price.offSeason)))}`,
   sameAs: [site.instagram.url],
 };
 ---
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{site.fullName} — Hobbit Holes, Teepees & Camping in Ooty</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{site.fullName} — Pods, Teepees & Camping in Ooty</title>
   <meta name="description" content={site.description} />
   <meta name="theme-color" content="#16241f" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href={pub("favicon.svg")} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script is:inline>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
@@ -76,6 +91,7 @@ const ld = {
       <div><span class="label">Find us</span><a href={site.address.mapsUrl} target="_blank" rel="noopener">{site.address.line1}, {site.address.line2}</a></div>
       <div><span class="label">Call</span><a href={`tel:${site.phone.tel}`}>{site.phone.display}</a></div>
       <div><span class="label">Write</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+      <div><span class="label">Anma café</span><a href={`tel:${site.cafePhone.tel}`}>{site.cafePhone.display}</a><a href={`mailto:${site.cafeEmail}`}>{site.cafeEmail}</a></div>
       <div><span class="label">Follow</span><a href={site.instagram.url} target="_blank" rel="noopener">{site.instagram.handle}</a></div>
     </div>
   </div>
@@ -84,15 +100,21 @@ const ld = {
 <main>
 <!-- HERO -->
 <section id="top" class="hero">
-  <div class="hero-media">
-    <Photo name="hero-pods-dusk" alt="Hobbit Hole cabins in a row at dusk, one door open and lit" eager sizes="100vw" widths={[800, 1280, 1920, 2400]} position="60% 50%" />
+  <div class="hero-stage">
+    <div class="hero-media">
+      <Photo name="hero-pods-dusk" alt="Pod cabins in a row at dusk, one door open and lit" eager sizes="100vw" widths={[800, 1280, 1920, 2400]} position="60% 50%" />
+    </div>
+    <video class="hero-video" data-src={pub("video/sunset-2021.mp4")} poster={pub("video/sunset-2021-poster.jpg")} muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="hero-logo" aria-hidden="true">
+      <small>{site.place}</small>
+      <span>{site.name}</span>
+    </div>
+    <div class="hero-copy">
+      <span class="eyebrow">{site.tagline}</span>
+      <h1>A hillside camp in the blue <em>Nilgiris</em></h1>
+    </div>
+    <a href="#camp" class="scroll-cue">Scroll</a>
   </div>
-  <video class="hero-video" data-src="/video/sunset-2021.mp4" poster="/video/sunset-2021-poster.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-  <div class="hero-copy">
-    <span class="eyebrow">{site.tagline}</span>
-    <h1>A hillside camp in the blue <em>Nilgiris</em></h1>
-  </div>
-  <a href="#camp" class="scroll-cue">Scroll</a>
 </section>
 
 <!-- BOOKING BAR -->
@@ -141,7 +163,7 @@ const ld = {
         </fieldset>
         <div class="booking-actions booking-footer">
           <button class="btn-ink" type="submit">Confirm booking</button>
-          <span>Payment is arranged with the property.</span>
+          <span>{paymentTerms}</span>
         </div>
       </form>
       <div class="booking-actions" id="booking-help" hidden>
@@ -160,7 +182,7 @@ const ld = {
       <p>Since {site.since} Aventura has been the place in Ooty to sleep a little closer to the outdoors. Twenty cabins and a meadow of tents share a hillside of eucalyptus and pine, a short drive and a world away from town. Days are for cycling, archery and walking the trails; evenings end around the fire.</p>
       <p>We keep it simple and keep it clean: no single-use plastic, a refillable bottle for every guest, and the Nilgiri hills on every side.</p>
       <div class="facts">
-        <span><strong>10</strong>Hobbit Holes</span>
+        <span><strong>10</strong>Pods</span>
         <span><strong>10</strong>Teepees</span>
         <span><strong>30</strong>Tents</span>
         <span><strong>1</strong>Café</span>
@@ -169,17 +191,19 @@ const ld = {
     </div>
     <div class="figure-pair">
       <div class="main"><Photo name="camp-path-golden-hour" alt="Stone path through the camp at golden hour" /></div>
-      <div class="detail"><Photo name="hobbit-door" alt="The round porthole door of a Hobbit Hole" sizes="(min-width: 1000px) 25vw, 50vw" widths={[400, 700]} /></div>
+      <div class="detail"><Photo name="hobbit-door" alt="The round porthole door of a Pod" sizes="(min-width: 1000px) 25vw, 50vw" widths={[400, 700]} /></div>
     </div>
   </div>
 </section>
 
 <!-- VIEW BAND -->
-<section class="on-ink" aria-label="The view">
-  <div class="band-img"><Photo name="view-golden-hour" alt="Evening light over the hills from the top of the camp" sizes="100vw" widths={[800, 1280, 1920, 2400]} position="50% 60%" /></div>
-  <div class="wrap band-copy">
-    <h2>Wake up above the <em>mist</em></h2>
-    <p>Mornings start slow here. Cloud settles in the valley below Fern Hill, the birds start before you do, and on clear days you can see the blue ridges all the way to the horizon. Breakfast is on us.</p>
+<section class="on-ink band" aria-label="The view">
+  <div class="band-stage">
+    <div class="band-img"><Photo name="view-golden-hour" alt="Evening light over the hills from the top of the camp" sizes="100vw" widths={[800, 1280, 1920, 2400]} position="50% 60%" /></div>
+    <div class="wrap band-copy">
+      <h2>Wake up above the <em>mist</em></h2>
+      <p>Mornings start slow here. Cloud settles in the valley below Fern Hill, the birds start before you do, and on clear days you can see the blue ridges all the way to the horizon. Breakfast is on us.</p>
+    </div>
   </div>
 </section>
 
@@ -198,51 +222,104 @@ const ld = {
     </div>
   </div>
   <div class="rail" id="stays-rail">
-    {stays.map((s) => (
+    {stays.map((s, i) => (
       <article class="card" id={s.id} tabindex="0">
         <div class="card-media">
-          <Photo name={s.image} alt={s.imageAlt} sizes="(min-width: 600px) 420px, 78vw" widths={[420, 640, 840]} />
+          <Photo name={s.image} alt={s.imageAlt} sizes="(min-width: 600px) 400px, 84vw" widths={[420, 640, 840]} />
           <div class="inside"><Photo name={s.inside} alt={s.insideAlt} sizes="(min-width: 600px) 420px, 78vw" widths={[420, 640, 840]} /></div>
           <span class="tag">{s.units} {s.id === 'tent' ? 'tents' : 'cabins'}</span>
+          <button type="button" class="gal-open" data-gal={`gal-${s.id}`} aria-haspopup="dialog" aria-label={`See all ${s.gallery.length} photos of the ${s.name}`}>
+            <span class="gal-pill">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+              <span>{s.gallery.length} photos</span>
+            </span>
+          </button>
         </div>
-        <div class="card-title"><h3>{s.name}</h3><span>{s.kind}</span></div>
-        <p>{s.blurb}</p>
-        <ul>
+        <div class="card-head"><span class="card-kind">{s.kind}</span><h3>{s.name}</h3></div>
+        <p class="card-blurb">{s.blurb}</p>
+        <ul class="card-features">
           <li>Sleeps {s.sleeps}</li>
           {s.features.map((f) => <li>{f}</li>)}
+          {s.note && <li class="card-note">{s.note}</li>}
         </ul>
-        <div class="price">
-          <span>From <strong>{inr(s.price.offSeason)}</strong></span>
-          <span>{inr(s.price.season)} in season · {s.price.basis}</span>
+        <div class="price" style={`--i:${i}`}>
+          <div class="price-main">
+            <span class="price-from">From</span>
+            <span class="price-amount"><strong data-amount={s.price.offSeason}>{inr(s.price.offSeason)}</strong><span>/ night</span></span>
+          </div>
+          <a href="#reserve" class="card-book" data-stay={s.id}>Check dates</a>
         </div>
+        <span class="price-mark" aria-hidden="true"></span>
       </article>
     ))}
   </div>
+  {stays.map((s) => (
+    <dialog class="gal" id={`gal-${s.id}`} aria-labelledby={`gal-${s.id}-title`}>
+      <header class="gal-bar">
+        <div class="gal-heading">
+          <span class="gal-kind">{s.kind}</span>
+          <h3 id={`gal-${s.id}-title`}>{s.name}</h3>
+        </div>
+        <span class="gal-count">{s.gallery.length} photos</span>
+        <button type="button" class="gal-close" data-gal-close aria-label={`Close the ${s.name} photos`}><span aria-hidden="true">&times;</span></button>
+      </header>
+      <div class="gal-body">
+        <ul class="gal-grid">
+          {s.gallery.map((g, i) => (
+            <li>
+              <button type="button" class="gal-tile" data-i={i} data-o={g.orientation} aria-label={`Open photo ${i + 1} of ${s.gallery.length}: ${g.alt}`}>
+                <Photo name={g.src} alt="" widths={[400, 700, 1000]} sizes="(min-width: 1100px) 30vw, (min-width: 700px) 45vw, 50vw" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="gal-view" hidden>
+        <header class="gal-bar">
+          <button type="button" class="gal-back" data-gal-back>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+            <span>All photos</span>
+          </button>
+          <span class="gal-counter" aria-live="polite" data-total={s.gallery.length}>1 / {s.gallery.length}</span>
+          <button type="button" class="gal-close" data-gal-close aria-label={`Close the ${s.name} photos`}><span aria-hidden="true">&times;</span></button>
+        </header>
+        <div class="gal-stage">
+          {s.gallery.map((g, i) => (
+            <figure class="gal-slide" aria-label={`${i + 1} of ${s.gallery.length}`}>
+              <Photo name={g.src} alt={g.alt} widths={[800, 1200, 1800]} sizes="100vw" />
+            </figure>
+          ))}
+          <button type="button" class="gal-nav gal-prev" data-gal-step="-1" aria-label="Previous photo"><span aria-hidden="true">&larr;</span></button>
+          <button type="button" class="gal-nav gal-next" data-gal-step="1" aria-label="Next photo"><span aria-hidden="true">&rarr;</span></button>
+        </div>
+      </div>
+    </dialog>
+  ))}
   <div class="included bleed-wrap">
     <div class="included-box">
       <span class="eyebrow">Every stay includes</span>
       {included.map((i) => <span>{i}</span>)}
     </div>
-    <p style="margin-top:12px;font-size:14px;color:#4a5752">Prices include 12% GST and may vary on holidays and special events. Washrooms are shared, 40–50 m from the cabins, with hot water.</p>
+    <p class="terms-offer"><strong>{bulkOffer}</strong> <a href="#contact">Contact reservations</a></p>
+    <p style="margin-top:12px;font-size:14px;color:#4a5752">Prices include 12% GST and may vary on holidays and special events. {paymentTerms} Washrooms are shared, 40–50 m from the cabins, with hot water.</p>
   </div>
 </section>
 
 <!-- ANMA -->
 <section id="anma" class="section-sm cafe">
-  <div class="wrap split">
-    <div class="pair">
-      <div><video class="fill" data-src="/video/img-5533.mp4" poster="/video/img-5533-poster.jpg" muted loop playsinline preload="none" aria-label="The café on a misty monsoon day"></video></div>
-      <div><Photo name="anma-night-crop" alt="The glass-fronted café lit up at night" sizes="(min-width: 1000px) 20vw, 40vw" widths={[400, 700, 1000]} /></div>
-    </div>
+  <div class="wrap cafe-split">
+    <Slideshow id="cafe-slides" label="Photos of Anma café" slides={cafeSlides} />
     <div class="stack">
       <span class="eyebrow">Eat & drink</span>
       <h2 class="h2"><em>{cafe.name}</em> {cafe.by}<small>{cafe.tagline}</small></h2>
       <p>{cafe.story}</p>
       <p class="aside">{cafe.daisy}</p>
       <div class="hours"><span>{cafe.hours}</span><span>{cafe.note}</span></div>
+      <p class="cafe-events"><strong>Private events</strong> {cafe.events}</p>
       <div class="links">
-        <a href={cafe.menuUrl} class="textlink" target="_blank" rel="noopener">See the menu</a>
-        <a href={`tel:${site.cafePhone.tel}`} class="textlink">Call the café</a>
+        <a href={pub(cafe.menuUrl)} class="textlink" target="_blank" rel="noopener">See the menu</a>
+        <a href={`tel:${site.cafePhone.tel}`} class="textlink">Call the café · {site.cafePhone.display}</a>
+        <a href={`mailto:${site.cafeEmail}`} class="textlink">Email the café</a>
       </div>
     </div>
   </div>
@@ -259,11 +336,53 @@ const ld = {
     <div class="trio">
       <div><Photo name="bonfire" alt="Guests gathered around the bonfire in front of the café" sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} /></div>
       <div><Photo name="teepees-evening" alt="A row of teepees glowing in the evening" sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} /></div>
-      <div><Photo name="cycles" alt="Bicycles lined up under the cycle shelter" sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} /></div>
+      <div><Photo name="hobbit-night" alt="Pods lit along the path at night" sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} /></div>
     </div>
-    <div class="acts">
-      {activities.map((a) => <div><h3>{a.name}</h3><p>{a.detail}</p></div>)}
+  </div>
+</section>
+
+<!-- ACTIVITIES: tap a circle to open its description -->
+<section id="activities" class="section-sm activities">
+  <div class="wrap">
+    <div class="act-head">
+      <span class="eyebrow">Things to do</span>
+      <h2 class="h2">Fill the <em>days</em></h2>
+      <p class="act-hint">Tap a circle to see what's on.</p>
     </div>
+    <div class="act-row">
+    <ul class="act-circles">
+      {activities.map((a, i) => (
+        <li>
+          <button type="button" class="act" aria-haspopup="dialog" aria-expanded="false" data-panel={`act-${i}`}>
+            <span class="act-photo"><Photo name={a.photo.src} alt="" position={a.photo.position} sizes="148px" widths={[180, 360, 720]} /></span>
+            <span class="act-name">{a.name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="act-more" aria-label="More activities"><span aria-hidden="true">→</span></button>
+    </div>
+    <div class="act-panels">
+      {activities.map((a, i) => (
+        <div class="act-panel" id={`act-${i}`} role="region" aria-label={a.name}>
+          <div class="act-panel-inner">
+            <h3>{a.name}</h3>
+            <p>{a.detail}</p>
+            {a.photo.credit && <small>Photo: <a href={a.photo.credit.url} target="_blank" rel="noopener">{a.photo.credit.author}</a>, {a.photo.credit.license}</small>}
+          </div>
+        </div>
+      ))}
+    </div>
+    <dialog class="act-pop" aria-labelledby="act-pop-title">
+      <img class="act-pop-bg" alt="" />
+      <div class="act-pop-body">
+        <span class="act-pop-kicker">Things to do</span>
+        <h3 id="act-pop-title"></h3>
+        <p class="act-pop-text"></p>
+        <small class="act-pop-credit"></small>
+        <button type="button" class="act-pop-close" aria-label="Close">×</button>
+      </div>
+    </dialog>
   </div>
 </section>
 
@@ -279,7 +398,7 @@ const ld = {
   <div class="reel">
     {moments.map((m) => (
       <figure>
-        <video data-src={`/video/${m.src}.mp4`} poster={`/video/${m.src}-poster.jpg`} muted loop playsinline preload="none" aria-label={m.label}></video>
+        <video data-src={pub(`video/${m.src}.mp4`)} poster={pub(`video/${m.src}-poster.jpg`)} muted loop playsinline preload="none" aria-label={m.label}></video>
         <figcaption>{m.label}</figcaption>
       </figure>
     ))}
@@ -298,10 +417,8 @@ const ld = {
       </ul>
       <a href={site.address.mapsUrl} class="textlink" target="_blank" rel="noopener">Get directions</a>
     </div>
-    <div class="stagger">
-      <div><Photo name="mist-valley" alt="Mist rolling through the valley below the camp" sizes="(min-width: 1000px) 25vw, 50vw" widths={[400, 700, 1000]} /></div>
-      <div><Photo name="hills-dusk" alt="Pink dusk sky over the Nilgiri hills" sizes="(min-width: 1000px) 25vw, 50vw" widths={[400, 700, 1000]} /></div>
-    </div>
+    <Slideshow id="around-slides" class="slideshow--tall" label="Places near Aventura" sizes="(min-width: 1000px) 560px, 100vw"
+      slides={nearby.filter((n) => n.photo).map((n) => ({ ...n.photo!, caption: n.name, meta: n.distance }))} />
   </div>
 </section>
 
@@ -312,11 +429,17 @@ const ld = {
       <span class="eyebrow">Gallery</span>
       <h2 class="h2">Life at <em>Aventura</em></h2>
     </div>
-    <div class="grid">
-      {gallery.map((g) => (
-        <div>
-          <Photo name={g.src} alt={g.alt} sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700, 1000]} />
-        </div>
+  </div>
+  <div class="strip" role="region" aria-label="Photos from around the camp" tabindex="0">
+    <div class="strip-track">
+      {[false, true].map((dup) => (
+        <ul class="strip-group" aria-hidden={dup ? 'true' : undefined} inert={dup} data-dup={dup ? '' : undefined}>
+          {gallery.map((g) => (
+            <li class="strip-item" data-o={g.orientation}>
+              <Photo name={g.src} alt={dup ? '' : g.alt} sizes={g.orientation === 'portrait' ? '(min-width: 900px) 300px, 240px' : '(min-width: 900px) 520px, 360px'} widths={[400, 700, 1000]} />
+            </li>
+          ))}
+        </ul>
       ))}
     </div>
   </div>
@@ -335,7 +458,9 @@ const ld = {
       {faqs.map((f) => (
         <details>
           <summary>{f.q}</summary>
-          <p>{f.a}</p>
+          {f.a && <p>{f.a}{f.link && <> <a href={f.link.href} target="_blank" rel="noopener">{f.link.label}</a>.</>}</p>}
+          {f.list && <ol class="faq-ol">{f.list.map((item) => <li>{item}</li>)}</ol>}
+          {f.after && <p>{f.after}</p>}
         </details>
       ))}
     </div>
@@ -348,7 +473,18 @@ const ld = {
     <div class="footer-brand">
       <span class="name">{site.fullName}</span>
       <span>{site.address.line1} · {site.address.line2} · {site.address.region}</span>
-      <span><a href={`tel:${site.phone.tel}`}>{site.phone.display}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></span>
+      <span>Reservations: <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></span>
+      <span>Anma café: <a href={`tel:${site.cafePhone.tel}`}>{site.cafePhone.display}</a> · <a href={`mailto:${site.cafeEmail}`}>{site.cafeEmail}</a></span>
+      <span>Accounts: <a href={`mailto:${site.accountsEmail}`}>{site.accountsEmail}</a></span>
+    </div>
+    <div class="review" aria-labelledby="review-title">
+      {reviews.aventura.qr && <img class="review-qr" src={pub(reviews.aventura.qr)} width="132" height="132" loading="lazy" alt="QR code that opens Aventura's Google review page" />}
+      <div class="review-copy">
+        <span class="eyebrow">Enjoyed your stay?</span>
+        <h2 id="review-title">Review us on <em>Google</em></h2>
+        <p>Scan to leave us a Google review, or tap the button.</p>
+        <a class="btn-accent review-btn" href={reviews.aventura.href} target="_blank" rel="noopener">Leave a Google review</a>
+      </div>
     </div>
     <div class="footer-cols">
       <div><span class="label">Stay</span>{stays.map((s) => <a href={`#${s.id}`}>{s.name}</a>)}</div>
@@ -358,7 +494,10 @@ const ld = {
     </div>
     <div class="legal">
       <span>© {new Date().getFullYear()} {site.fullName}, Ooty</span>
-      <a href={site.instagram.url} target="_blank" rel="noopener">Instagram {site.instagram.handle}</a>
+      <span class="legal-links">
+        <a href={reviews.aventura.href} target="_blank" rel="noopener">Leave a Google review</a>
+        <a href={site.instagram.url} target="_blank" rel="noopener">Instagram {site.instagram.handle}</a>
+      </span>
     </div>
   </div>
 </footer>
@@ -367,6 +506,7 @@ const ld = {
   <button class="offer-close" id="offer-close" aria-label="Dismiss">✕</button>
   <span class="eyebrow">Every weekend</span>
   <span class="title">Bonfire <em>nights</em></span>
+  <span class="when">Fri–Sun · 8 pm · included</span>
   <span class="body">Shared fire and music, Friday to Sunday from 8 pm. Included with every stay.</span>
   <a href="#reserve" class="textlink">Book a weekend</a>
 </aside>
@@ -391,20 +531,329 @@ const ld = {
   menu.querySelectorAll('[data-close]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
 
+  // ----- scroll scene: one rAF loop drives every scroll-linked effect -----
+  // Geometry is measured once (and on resize); each frame only reads scrollY and
+  // writes values that actually changed, which keeps phones (Safari) smooth.
+  //  * pinned reveals (hero, view band): once a section's photo pins to the top,
+  //    the next stretch of scrolling raises its words (--p)
+  //  * the big AVENTURA mark flies into the top bar's wordmark, waits there while
+  //    the photo scrolls away, and the bar appears only when the next section arrives
+  const pinned = [...document.querySelectorAll('.hero, .band')];
+  const header = $('.header'), heroEl = $('.hero'), logo = $('.hero-logo');
+  const wordmark = header && header.querySelector('.wordmark');
+  const phone = matchMedia('(max-width: 900px)');
+  const easeInOut = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  let geo = null, from = null, to = null;
+  const last = new Map(); // element/prop -> last written value
+  const write = (el, prop, value) => {
+    if (last.get(el)?.[prop] === value) return;
+    const rec = last.get(el) || {}; rec[prop] = value; last.set(el, rec);
+    if (prop === 'transform') el.style.transform = value; else el.style.setProperty(prop, value);
+  };
+  const measure = () => {
+    const y = window.scrollY, vh = window.innerHeight;
+    geo = {
+      vh,
+      headerH: header ? header.offsetHeight : 0,
+      travel: Math.max(vh * (phone.matches ? 0.3 : 0.45), 1), // phones: words arrive sooner
+      sections: pinned.map((el) => ({ el, top: el.getBoundingClientRect().top + y, h: el.offsetHeight })),
+    };
+    if (logo && wordmark) {
+      // match the big word "AVENTURA" to the bar's word, scaling about the word's own centre
+      const prev = logo.style.transform;
+      logo.style.transform = 'none';
+      const block = logo.getBoundingClientRect(), word = logo.querySelector('span').getBoundingClientRect();
+      logo.style.transform = prev;
+      const cx = word.left + word.width / 2, cy = word.top + word.height / 2; // fixed mark: screen coordinates
+      logo.style.transformOrigin = `${cx - block.left}px ${cy - block.top}px`;
+      from = { x: cx, y: cy, w: word.width };
+      const mark = wordmark.querySelector('span');
+      to = { x: wordmark.offsetLeft + mark.offsetLeft + mark.offsetWidth / 2, y: wordmark.offsetTop + mark.offsetTop + mark.offsetHeight / 2, w: mark.offsetWidth };
+    }
+    last.clear();
+  };
+  const frame = () => {
+    if (!geo) return;
+    const y = window.scrollY, { vh, travel, headerH, sections } = geo;
+    for (const { el, top, h } of sections) {
+      if (y + vh < top || y > top + h) continue; // off screen
+      write(el, '--p', clamp01((y - top) / travel).toFixed(3));
+    }
+    if (!heroEl || !header) return;
+    const hero = sections.find((s) => s.el === heroEl);
+    const span = Math.max(hero.h - vh, 1); // the pinned stretch of the hero
+    const nextPage = hero.top + hero.h - y <= headerH + 1;
+    if (header.classList.contains('is-hidden') === nextPage) header.classList.toggle('is-hidden', !nextPage);
+    if (y > hero.top + hero.h + vh) return; // hero long gone: nothing else to update
+    // fade the headline before it slides under the small logo
+    write(heroEl, '--x', clamp01((y - span) / (vh * 0.3)).toFixed(2));
+    if (!logo || !from) return;
+    const e = easeInOut(clamp01(y / span)), s = 1 + (to.w / from.w - 1) * e;
+    write(logo, 'transform', `translate(${((to.x - from.x) * e).toFixed(1)}px, ${((to.y - from.y) * e).toFixed(1)}px) scale(${s.toFixed(4)})`);
+    write(logo, '--logo-o', nextPage ? '0' : '1'); // hand over to the bar's own wordmark
+  };
+  let sceneRaf = 0;
+  const onScroll = () => { if (!sceneRaf) sceneRaf = requestAnimationFrame(() => { sceneRaf = 0; frame(); }); };
+  const relayout = () => { measure(); frame(); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => { cancelAnimationFrame(sceneRaf); sceneRaf = requestAnimationFrame(() => { sceneRaf = 0; relayout(); }); });
+  window.addEventListener('load', relayout);
+  document.fonts?.ready.then(relayout);
+  relayout();
+
+  // ----- activities row on phones: arrow + edge fade until you reach the last circle -----
+  const actRow = $('.act-row');
+  if (actRow) {
+    const list = actRow.querySelector('.act-circles');
+    const atEnd = () => actRow.classList.toggle('at-end', list.scrollLeft + list.clientWidth >= list.scrollWidth - 8);
+    list.addEventListener('scroll', atEnd, { passive: true });
+    window.addEventListener('resize', atEnd);
+    actRow.querySelector('.act-more').addEventListener('click', () => list.scrollBy({ left: list.clientWidth * 0.7, behavior: 'smooth' }));
+    atEnd();
+  }
+
+  // ----- activities: a tapped circle grows into a circular panel with its story -----
+  const pop = document.querySelector('.act-pop');
+  if (pop && typeof pop.showModal === 'function') {
+    const popImg = pop.querySelector('.act-pop-bg');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let from = null;
+    // start (or end) the panel exactly over the circle that was tapped
+    const aim = (btn) => {
+      const r = btn.querySelector('.act-photo').getBoundingClientRect();
+      const size = pop.offsetWidth || Math.min(innerWidth * 0.88, 440); // layout size, ignores the animation's transform
+      pop.style.setProperty('--dx', `${r.left + r.width / 2 - innerWidth / 2}px`);
+      pop.style.setProperty('--dy', `${r.top + r.height / 2 - innerHeight / 2}px`);
+      pop.style.setProperty('--s0', (r.width / size).toFixed(3));
+    };
+    const close = () => {
+      if (!pop.open || pop.classList.contains('closing')) return;
+      if (from) aim(from);
+      pop.classList.add('closing');
+      let finished = false;
+      const done = () => { if (finished) return; finished = true; pop.classList.remove('closing'); if (pop.open) pop.close(); };
+      if (still) return done();
+      const onEnd = (e) => { if (e.target === pop && e.animationName === 'pop-out') { pop.removeEventListener('animationend', onEnd); done(); } };
+      pop.addEventListener('animationend', onEnd);
+      setTimeout(done, 500); // fallback if the animation is skipped
+    };
+    document.querySelectorAll('.act[data-panel]').forEach((btn) => btn.addEventListener('click', () => {
+      const panel = document.getElementById(btn.dataset.panel);
+      const img = btn.querySelector('img');
+      pop.querySelector('h3').textContent = panel.querySelector('h3').textContent;
+      pop.querySelector('.act-pop-text').textContent = panel.querySelector('p').textContent;
+      const credit = panel.querySelector('small');
+      pop.querySelector('.act-pop-credit').replaceChildren(...(credit ? [...credit.cloneNode(true).childNodes] : []));
+      popImg.srcset = img.getAttribute('srcset') || '';
+      popImg.sizes = '440px';
+      popImg.src = img.currentSrc || img.src;
+      popImg.style.objectPosition = img.style.objectPosition;
+      from = btn;
+      document.querySelectorAll('.act').forEach((b) => b.setAttribute('aria-expanded', String(b === btn)));
+      pop.classList.remove('closing');
+      pop.showModal();
+      // shrink the type a little if a long description would spill past the circle
+      const body = pop.querySelector('.act-pop-body');
+      let fit = 1;
+      pop.style.setProperty('--fit', '1');
+      while (body.offsetHeight > pop.offsetHeight * 0.8 && fit > 0.72) {
+        fit -= 0.04;
+        pop.style.setProperty('--fit', fit.toFixed(2));
+      }
+      aim(btn);
+      pop.querySelector('.act-pop-close').focus({ preventScroll: true });
+    }));
+    pop.querySelector('.act-pop-close').addEventListener('click', close);
+    pop.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Esc
+    pop.addEventListener('click', (e) => { // a tap outside the circle (on the backdrop)
+      const r = pop.getBoundingClientRect();
+      if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) > r.width / 2) close();
+    });
+    pop.addEventListener('close', () => {
+      pop.classList.remove('closing');
+      document.querySelectorAll('.act').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    });
+  }
+
+  // ----- stay prices: slide in from the side and count up when they scroll into view -----
+  const prices = document.querySelectorAll('.price');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+  const countUp = (el, delay) => {
+    const to = Number(el.dataset.amount), from = Math.round(to * 0.55 / 10) * 10;
+    if (!to || calm) return;
+    el.textContent = rupees(from);
+    setTimeout(() => {
+      const start = performance.now(), dur = 1100;
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / dur), ease = 1 - Math.pow(1 - t, 4);
+        el.textContent = rupees(t < 1 ? Math.round((from + (to - from) * ease) / 10) * 10 : to);
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, delay);
+  };
+  // The price block is clipped to nothing until it animates, so watch an unclipped
+  // marker near the bottom of each card instead of the block itself.
+  const priceIO = new IntersectionObserver((entries) => entries.forEach(({ target: mark, isIntersecting }) => {
+    if (!isIntersecting) return;
+    priceIO.unobserve(mark);
+    const price = mark.parentElement.querySelector('.price');
+    if (!price) return;
+    const i = Number(getComputedStyle(price).getPropertyValue('--i')) || 0;
+    const amount = price.querySelector('[data-amount]');
+    if (amount) countUp(amount, i * 140 + 350);
+    price.classList.add('in');
+  }), { rootMargin: '0px 0px -8% 0px' });
+  prices.forEach((p) => { const mark = p.parentElement.querySelector('.price-mark'); if (mark) priceIO.observe(mark); else p.classList.add('in'); });
+
+  // ----- "Check dates" on a stay card: choose that stay in the booking bar -----
+  document.querySelectorAll('.card-book[data-stay]').forEach((a) => a.addEventListener('click', () => {
+    const select = document.querySelector('#booking-form select[name="stay"]');
+    if (select) { select.value = a.dataset.stay; select.dispatchEvent(new Event('change', { bubbles: true })); }
+    setTimeout(() => document.querySelector('#booking-form input[name="arrive"]')?.focus({ preventScroll: true }), 600);
+  }));
+
   // ----- stays rail -----
   const rail = $('#stays-rail');
   document.querySelectorAll('[data-rail]').forEach((b) => b.addEventListener('click', () => {
     rail.scrollBy({ left: Number(b.dataset.rail) * Math.min(rail.clientWidth * 0.8, 460), behavior: 'smooth' });
   }));
 
+  // ----- slideshows (café, around Ooty): swipe/scroll-snap, arrows, keys, gentle autoplay -----
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.slideshow[data-slides]').forEach((show) => {
+    const track = show.querySelector('.slides');
+    const slides = [...track.children];
+    const data = JSON.parse(show.dataset.slides);
+    const bars = [...show.querySelectorAll('.slides-progress span')];
+    const count = show.querySelector('.count'), text = show.querySelector('.slides-caption .text');
+    const meta = show.querySelector('.slides-caption .meta'), credit = show.querySelector('.slides-credit');
+    const pad = (n) => String(n).padStart(2, '0');
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let idx = 0, timer = null, visible = false, raf;
+    const go = (i) => track.scrollTo({ left: ((i + slides.length) % slides.length) * track.clientWidth });
+    const paint = () => {
+      const d = data[idx];
+      count.textContent = `${pad(idx + 1)} / ${pad(slides.length)}`;
+      text.textContent = d.caption;
+      if (meta) { meta.textContent = d.meta || ''; meta.hidden = !d.meta; }
+      if (credit) credit.innerHTML = d.credit ? `Photo: <a href="${esc(d.credit.url)}" target="_blank" rel="noopener">${esc(d.credit.author)}</a>, ${esc(d.credit.license)}` : '';
+      bars.forEach((b, i) => b.toggleAttribute('data-on', i === idx));
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const restart = () => { stop(); if (!reduceMotion && visible) timer = setInterval(() => go(idx + 1), 5500); };
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== idx) { idx = i; paint(); }
+      });
+    }, { passive: true });
+    show.querySelectorAll('[data-slide]').forEach((b) => b.addEventListener('click', () => { go(idx + Number(b.dataset.slide)); restart(); }));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(idx + (e.key === 'ArrowRight' ? 1 : -1)); restart(); }
+    });
+    show.addEventListener('pointerenter', stop);
+    show.addEventListener('pointerleave', restart);
+    show.addEventListener('focusin', stop);
+    show.addEventListener('focusout', restart);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; restart(); }, { threshold: 0.4 }).observe(show);
+    // keep the current slide squarely in frame when the width changes (rotation, resize)
+    new ResizeObserver(() => track.scrollTo({ left: idx * track.clientWidth, behavior: 'instant' })).observe(track);
+    paint();
+  });
+
+  // ----- stay photo galleries (dialog): collage, large view, swipe, keys, Back button -----
+  (() => {
+    let current = null, popping = false, lastPill = null;
+    const lockScroll = (on) => {
+      const root = document.documentElement;
+      if (on) { const w = innerWidth - root.clientWidth; root.style.setProperty('--sbw', w + 'px'); }
+      root.classList.toggle('gal-lock', on);
+    };
+    document.querySelectorAll('dialog.gal').forEach((dlg) => {
+      const pill = document.querySelector(`.gal-open[data-gal="${dlg.id}"]`);
+      const view = dlg.querySelector('.gal-view'), grid = dlg.querySelector('.gal-body');
+      const slides = [...dlg.querySelectorAll('.gal-slide')], tiles = [...dlg.querySelectorAll('.gal-tile')];
+      const counter = dlg.querySelector('.gal-counter'), stage = dlg.querySelector('.gal-stage');
+      let idx = 0;
+      const show = (i) => {
+        idx = (i + slides.length) % slides.length;
+        slides.forEach((f, k) => {
+          f.classList.toggle('on', k === idx);
+          f.classList.toggle('near', k !== idx && (k === (idx + 1) % slides.length || k === (idx - 1 + slides.length) % slides.length));
+          f.toggleAttribute('aria-hidden', k !== idx);
+        });
+        counter.textContent = `${idx + 1} / ${slides.length}`;
+      };
+      const openView = (i) => {
+        show(i); view.hidden = false; grid.inert = true;
+        view.classList.remove('in'); void view.offsetWidth; view.classList.add('in');
+        view.querySelector('.gal-back').focus({ preventScroll: true });
+      };
+      const closeView = () => {
+        view.hidden = true; grid.inert = false;
+        const t = tiles[idx]; t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest' });
+      };
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation(); e.preventDefault();
+        lastPill = pill; current = dlg;
+        dlg.showModal(); lockScroll(true);
+        history.pushState({ gal: dlg.id }, '');
+      });
+      pill.addEventListener('keydown', (e) => e.stopPropagation());
+      tiles.forEach((t, i) => t.addEventListener('click', () => openView(i)));
+      dlg.querySelector('[data-gal-back]').addEventListener('click', closeView);
+      dlg.querySelectorAll('[data-gal-step]').forEach((b) => b.addEventListener('click', () => show(idx + Number(b.dataset.galStep))));
+      dlg.querySelectorAll('[data-gal-close]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+      dlg.addEventListener('keydown', (e) => {
+        if (view.hidden) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeView(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
+      });
+      dlg.addEventListener('cancel', (e) => { if (!view.hidden) { e.preventDefault(); closeView(); } });
+      // click on the dark margin around the large photo does nothing; swipe changes photo
+      let sx = 0, sy = 0;
+      stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) show(idx + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+      dlg.addEventListener('close', () => {
+        view.hidden = true; grid.inert = false; grid.scrollTop = 0;
+        lockScroll(false); current = null;
+        if (!popping && history.state && history.state.gal) history.back();
+        popping = false;
+        (lastPill || pill).focus({ preventScroll: true });
+      });
+    });
+    addEventListener('popstate', () => { if (current && current.open) { popping = true; current.close(); } });
+  })();
+
+  // ----- life strip: pause the drift while a finger is on it -----
+  (() => {
+    const strip = document.querySelector('.strip'); if (!strip) return;
+    let t = 0;
+    strip.addEventListener('touchstart', () => { clearTimeout(t); strip.classList.add('hold'); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach((ev) => strip.addEventListener(ev, () => { t = setTimeout(() => strip.classList.remove('hold'), 2500); }, { passive: true }));
+  })();
+
   // ----- offer card -----
   const offer = $('#offer'); let offerClosed = false;
+  let pageH = document.documentElement.scrollHeight, offerRaf = 0;
   function updateOffer() {
-    const show = !offerClosed && menu.hidden && window.scrollY > window.innerHeight * 0.6;
-    offer.dataset.visible = String(show);
+    const nearEnd = window.scrollY + window.innerHeight > pageH - 700;
+    const show = String(!offerClosed && menu.hidden && !nearEnd && window.scrollY > window.innerHeight * 0.6);
+    if (offer.dataset.visible !== show) offer.dataset.visible = show;
   }
   $('#offer-close').addEventListener('click', () => { offerClosed = true; updateOffer(); });
-  window.addEventListener('scroll', updateOffer, { passive: true }); updateOffer();
+  window.addEventListener('scroll', () => { if (!offerRaf) offerRaf = requestAnimationFrame(() => { offerRaf = 0; updateOffer(); }); }, { passive: true });
+  window.addEventListener('resize', () => { pageH = document.documentElement.scrollHeight; });
+  window.addEventListener('load', () => { pageH = document.documentElement.scrollHeight; updateOffer(); });
+  updateOffer();
 
   // ----- videos: load + play only when visible, respect reduced motion -----
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

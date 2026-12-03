@@ -14,8 +14,8 @@ interface Props {
 
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
 const { name, alt, widths = [480, 800, 1200, 1600], sizes = '(min-width: 1000px) 50vw, 100vw', position, eager = false, class: cls = '' } = Astro.props;
-// ARTIFACT=1 → lean preview build (WebP only, two sizes)
-const lean = process.env.ARTIFACT === '1';
+// LEAN_IMAGES=1 → lighter build (WebP only, two sizes) for previews and sub-path deploys
+const lean = process.env.LEAN_IMAGES === '1';
 const mod = photos[`../assets/photos/${name}.jpg`];
 if (!mod) throw new Error(`Photo not found: ${name}`);
 ---

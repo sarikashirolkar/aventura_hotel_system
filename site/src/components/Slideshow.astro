@@ -1,0 +1,52 @@
+---
+import Photo from './Photo.astro';
+
+export interface Slide {
+  src: string;
+  alt: string;
+  caption: string;
+  meta?: string;
+  position?: string;
+  widths?: number[];
+  credit?: { author: string; license: string; url: string };
+}
+
+interface Props {
+  id: string;
+  label: string;
+  slides: Slide[];
+  sizes?: string;
+  class?: string;
+}
+
+const { id, label, slides, sizes = '(min-width: 1000px) 680px, 100vw', class: cls = '' } = Astro.props;
+const total = String(slides.length).padStart(2, '0');
+const data = slides.map(({ caption, meta, credit }) => ({ caption, meta, credit }));
+const first = slides[0];
+---
+<div class={`slideshow ${cls}`} id={id} data-slides={JSON.stringify(data)} aria-roledescription="carousel" aria-label={label}>
+  <div class="slides" tabindex="0">
+    {slides.map((s, i) => (
+      <figure class="slide" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}: ${s.caption}`}>
+        <Photo name={s.src} alt={s.alt} position={s.position} sizes={sizes} widths={s.widths ?? [640, 960, 1280, 1600]} />
+      </figure>
+    ))}
+  </div>
+  <div class="slides-bar">
+    <p class="slides-caption" aria-live="polite">
+      <span class="count">01 / {total}</span>
+      <span class="text">{first.caption}</span>
+      <span class="meta" hidden={!first.meta}>{first.meta}</span>
+    </p>
+    <div class="arrows">
+      <button type="button" data-slide="-1" aria-label="Previous photo">←</button>
+      <button type="button" data-slide="1" aria-label="Next photo">→</button>
+    </div>
+  </div>
+  <div class="slides-progress" aria-hidden="true">{slides.map(() => <span></span>)}</div>
+  {slides.some((s) => s.credit) && (
+    <p class="slides-credit">
+      {first.credit && <>Photo: <a href={first.credit.url} target="_blank" rel="noopener">{first.credit.author}</a>, {first.credit.license}</>}
+    </p>
+  )}
+</div>

@@ -17,14 +17,39 @@ npm run build     # outputs the static site in dist/
 - Anma menu PDF → `public/docs/anma-menu.pdf`
 
 ## Booking
-The booking form checks live dates and rates and saves reservations through `/api/booking.php` on the same domain by default. If the site and API are deployed separately, set `PUBLIC_BOOKING_API_URL` at build time to the full HTTPS booking endpoint. Enquiry links appear when online bookings are closed or an online quote is unavailable. See the [booking API setup](../booking-backend/README.md) for Hostinger placement, staff operations and launch requirements.
+The booking form talks to WiseOrder's public stay-page API: availability, a 15-minute hold on the rooms, then the booking (pay at the property). WiseOrder computes every price; the page only shows its numbers. Code: `src/scripts/booking.js` (page) and `src/scripts/wiseorder.js` (API client).
 
-For local development with a running booking API, point Astro to the PHP server with `BOOKING_API_DEV_TARGET=http://127.0.0.1:8000 npm run dev -- --background`. Configure that PHP server to serve the same route `/api/booking.php`. The development proxy is separate from the static production build.
+Build-time environment variables:
+- `PUBLIC_WISEORDER_API_URL` - the stay-page base, e.g. `https://<wiseorder-host>/api/stay-page`
+- `PUBLIC_WISEORDER_SHOP` - the shop id sent as `x-tenant` on every call
+- `PUBLIC_BOOKING_API_URL=off` - force enquiry only
+
+If `PUBLIC_WISEORDER_API_URL` or `PUBLIC_WISEORDER_SHOP` is unset (or `PUBLIC_BOOKING_API_URL=off`) the form offers WhatsApp, call and email enquiry links instead. WiseOrder must list the site's origin in its `ALLOWED_ORIGINS`.
+
+Local development against a local WiseOrder (no CORS needed, the dev server proxies):
+
+```sh
+WISEORDER_DEV_TARGET=http://localhost:8000 PUBLIC_WISEORDER_API_URL=/api/stay-page PUBLIC_WISEORDER_SHOP=aventura npm run dev
+```
+
+Flow test against a running WiseOrder (makes real, fake-guest bookings in it):
+
+```sh
+PUBLIC_WISEORDER_API_URL=http://localhost:8000/api/stay-page PUBLIC_WISEORDER_SHOP=aventura node scripts/booking-flow.test.mjs
+```
+
+## Test deploy on wiseorder.cosmoplex.ai/aventura_test
+The WiseOrder Next.js app serves a static copy of this site: files in `web/public/aventura-site/`, page at `web/app/aventura_test/route.ts`. To refresh it, build and copy `dist/` over that folder:
+
+```sh
+SITE_BASE=/aventura-site/ LEAN_IMAGES=1 PUBLIC_BOOKING_API_URL=off npm run build
+```
+
+That copy is enquiry only: the form offers WhatsApp, call and email.
 
 ## To confirm before launch
 - Reservations number is on WhatsApp (+91 89734 12345)
 - PIN 643 001 (tariff) vs 643 004 (Agoda/TripAdvisor)
 - Anma hours (9 am – 10:30 pm per District) and whether it's open to day visitors
 - Season dates for in-season vs off-season pricing
-- ATV price
 - Domain (aventura.in?)
