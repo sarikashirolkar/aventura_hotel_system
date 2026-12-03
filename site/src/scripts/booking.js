@@ -235,7 +235,7 @@ details.addEventListener('submit', async (event) => {
         const booked = await api.book(payload);
         if (!booked.reference) throw new Error('Missing booking confirmation');
         const total = replyTotalPaise(booked);
-        const payWords = booked.booking?.pay_words || 'You pay at the property.';
+        const payWords = booked.booking?.pay_words || "We'll call you to confirm and share the payment details.";
         const when = booked.dates_words || booked.booking?.dates_words || '';
         const detail = [when, total == null ? '' : `${money.format(total / 100)} total`].filter(Boolean).join(' · ');
         showResult(`Booking confirmed · ${booked.reference}`,
