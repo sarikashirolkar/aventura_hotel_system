@@ -221,6 +221,9 @@ details.addEventListener('submit', async (event) => {
             payload: {
                 hold: held.hold, name: guest.guestName, phone: guest.guestPhone, email: guest.guestEmail,
                 notes: '', pay: 'property', guests_per_room: guestsPerRoom(quote.adults, quote.childAges),
+                // The unticked "Send me offers and news on WhatsApp" box: WiseOrder
+                // keeps a yes for this place only when the guest ticked it.
+                offers: details.elements.namedItem('offers').checked,
             },
         };
     }

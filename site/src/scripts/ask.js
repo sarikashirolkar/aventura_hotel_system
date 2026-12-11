@@ -6,6 +6,9 @@
 // guest gets a button that opens WhatsApp with the question already written to
 // the manager, so no question is lost either way. The switch needs nobody: the
 // day the template is approved, WiseOrder starts answering sent: true.
+//
+// The unticked "Send me offers and news on WhatsApp" box goes as offers:
+// true|false; WiseOrder keeps a yes for this place only when it was ticked.
 import { ApiError, createClient } from './wiseorder.js';
 
 const panel = document.querySelector('#ask');
@@ -119,7 +122,8 @@ form.addEventListener('submit', async (e) => {
     sendButton.disabled = true;
     say('Sending…');
     try {
-        const reply = await api.enquire({ ...v, website: '' });
+        const offers = form.elements.namedItem('offers').checked;
+        const reply = await api.enquire({ ...v, website: '', offers });
         if (reply?.sent) sent();
         else viaWhatsapp(v);
     } catch (err) {

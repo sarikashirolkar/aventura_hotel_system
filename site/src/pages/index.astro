@@ -164,6 +164,10 @@ const ld = {
           <label class="field"><span class="label">Email</span><input name="guestEmail" type="email" autocomplete="email" maxlength="254" required /></label>
           <label class="field"><span class="label">Phone</span><input name="guestPhone" type="tel" autocomplete="tel" maxlength="24" required /></label>
         </fieldset>
+        <label class="offers-tick">
+          <input type="checkbox" name="offers" />
+          <span>Send me offers and news on WhatsApp<small>You can say stop any time.</small></span>
+        </label>
         <div class="booking-actions booking-footer">
           <button class="btn-ink" type="submit">Confirm booking</button>
           <span>{paymentTerms}</span>
@@ -488,6 +492,10 @@ const ld = {
           <span class="ask-error" id="ask-err-question" hidden></span>
         </label>
         <div class="ask-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <label class="offers-tick">
+          <input type="checkbox" name="offers" />
+          <span>Send me offers and news on WhatsApp<small>You can say stop any time.</small></span>
+        </label>
         <button class="btn-ink" type="submit">Send</button>
         <div class="ask-status" id="ask-status" role="status" aria-live="polite"></div>
       </form>

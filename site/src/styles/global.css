@@ -631,6 +631,11 @@ html:not(.js) .act-panel .act-panel-inner { visibility: visible; }
   background: var(--accent); color: var(--on-accent); font: 500 11px var(--sans); letter-spacing: .2em; text-transform: uppercase;
 }
 .ask-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+/* the unticked "Send me offers and news on WhatsApp" box (booking.js, ask.js) */
+.offers-tick { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 4px 0; cursor: pointer; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.offers-tick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.offers-tick small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-2); }
+.booking-result .offers-tick { margin-top: 16px; }
 /* the panel comes after the questions on a phone; on a wide screen it sits
    in the left column, under the heading */
 @media (min-width: 760px) {
