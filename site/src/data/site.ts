@@ -227,6 +227,8 @@ export const nearby = [
 ];
 
 // [owner 1 Dec 2026] how guests pay, and the direct-booking group discount
+// [manager Dec 2026] a guest turned back on arrival because of the climb
+export const stairsNote = 'Every stay sits up the hillside: reaching it means climbing stairs up two levels. Not suited to guests who find steps or long walks hard.';
 export const paymentTerms = 'We collect 100% of the stay as an advance by bank transfer, 24 hours before arrival.';
 export const bulkOffer = 'Booking more than 10 rooms? Book directly with us and get 10% off.';
 
@@ -248,8 +250,12 @@ export const faqs: { q: string; a: string; list?: string[]; link?: { href: strin
     a: `Check-in is from ${site.checkIn} and check-out by ${site.checkOut}.`,
   },
   {
-    q: 'Are the washrooms private?',
-    a: 'Washrooms are shared and sit 40–50 metres from the cabins and tents, with hot water and health faucets. Most guests find a torch handy at night.',
+    q: 'Do the rooms have attached washrooms?',
+    a: 'No. None of the pods, teepees or tents has an attached washroom. Common washrooms are shared by all guests, 40–50 metres from the cabins and tents, with hot water and health faucets. Most guests find a torch handy at night.',
+  },
+  {
+    q: 'Is there a lot of walking or climbing?',
+    a: 'Yes. Aventura is on a hillside, and the pods, teepees and tents are all up two levels of stairs. The washrooms are 40–50 metres from them. If anyone in your group finds stairs or walking hard, please call us before you book.',
   },
   {
     q: 'What is the drive in like?',

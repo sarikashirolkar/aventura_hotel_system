@@ -104,6 +104,13 @@ section { scroll-margin-top: 64px; }
   font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase;
 }
 .btn-accent:hover { color: #fff; filter: brightness(1.1); }
+.header-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.header-link {
+  display: flex; align-items: center; min-height: 44px; padding: 0 clamp(8px, 1.5vw, 16px);
+  color: var(--paper); border: 1px solid rgba(255, 255, 255, .35);
+  font: 500 12px var(--sans); letter-spacing: .2em; text-transform: uppercase;
+}
+.header-link:hover { border-color: var(--paper); }
 
 /* ---------- menu overlay ---------- */
 .menu {
@@ -197,6 +204,7 @@ section { scroll-margin-top: 64px; }
 .booking-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
 .booking fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .booking [hidden] { display: none; }
+.booking-ask { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; font-size: 15px; color: var(--ink); }
 .booking-ages { min-width: 0; }
 .booking-ages .field { flex: 0 0 120px; }
 .field { flex: 1 1 170px; display: flex; flex-direction: column; gap: 6px; }
@@ -603,7 +611,29 @@ html:not(.js) .act-panel .act-panel-inner { visibility: visible; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq details p { padding: 0 0 22px; max-width: 64ch; }
 .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: clamp(32px, 6vw, 96px); align-items: start; }
-@media (min-width: 760px) { .faq-grid > .stack { position: sticky; top: 100px; } }
+/* the question panel (ask.js): open on wide screens; folded behind "Ask us anything" on phones */
+.ask { scroll-margin-top: 90px; }
+.ask-toggle { background: none; border: 0; border-bottom: 1px solid currentColor; color: inherit; cursor: pointer; padding: 0 0 6px; min-height: 32px; }
+.ask-form { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--rule); background: var(--paper); }
+.ask-title { font: italic 400 22px var(--serif); line-height: 1.25; }
+.ask-form .field { flex: none; }
+.ask-form textarea {
+  width: 100%; min-height: 120px; padding: 10px 12px; resize: vertical;
+  border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--sans);
+}
+.ask-form [aria-invalid="true"] { border-color: #9b2c16; border-width: 2px; }
+.ask-error { font-size: 14px; color: #9b2c16; }
+.ask-error[hidden], .ask-status:empty { display: none; }
+.ask-form .btn-ink { flex: none; }
+.ask-form .btn-ink:disabled { opacity: .62; cursor: default; }
+.ask-status { font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.ask-status a.ask-wa {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+  background: var(--accent); color: var(--on-accent); font: 500 11px var(--sans); letter-spacing: .2em; text-transform: uppercase;
+}
+.ask-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 759px) { .ask:not(.is-open) .ask-form { display: none; } }
+@media (min-width: 760px) { .ask-toggle { display: none; } }
 
 /* ---------- footer ---------- */
 .footer { padding: clamp(56px, 8vw, 104px) var(--pad-x) 32px; font-size: 15px; }
@@ -776,6 +806,7 @@ html:not(.js) .act-panel .act-panel-inner { visibility: visible; }
   .wordmark small { font-size: 8px; letter-spacing: .34em; }
   .wordmark span { font-size: 21px; }
   .btn-accent { font-size: 11px; letter-spacing: .16em; padding: 0 14px; }
+  .header-link { font-size: 11px; letter-spacing: .12em; padding: 0 10px; }
   section { scroll-margin-top: 60px; }
 
   .label { font-size: 12px; letter-spacing: .18em; }

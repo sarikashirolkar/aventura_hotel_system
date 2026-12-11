@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Photo from '../components/Photo.astro';
 import Slideshow from '../components/Slideshow.astro';
-import { site, stays, included, activities, cafe, nearby, faqs, gallery, moments, paymentTerms, bulkOffer, reviews } from '../data/site';
+import { site, stays, included, activities, cafe, nearby, faqs, gallery, moments, paymentTerms, bulkOffer, reviews, stairsNote } from '../data/site';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
@@ -75,7 +75,10 @@ const ld = {
     <small>{site.place}</small>
     <span>{site.name}</span>
   </a>
-  <a href="#reserve" class="btn-accent">Book</a>
+  <div class="header-actions">
+    <a href="#faq" class="header-link" aria-label="Frequently asked questions">FAQs</a>
+    <a href="#reserve" class="btn-accent">Book</a>
+  </div>
 </header>
 
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Site menu">
@@ -170,6 +173,7 @@ const ld = {
         <a href={`tel:${site.phone.tel}`}>Call reservations</a>
       </div>
     </div>
+    <p class="booking-ask">Have a question before you book? <a href="#ask" class="textlink" data-open-ask>Ask us!</a></p>
   </div>
 </section>
 
@@ -240,6 +244,7 @@ const ld = {
         <ul class="card-features">
           <li>Sleeps {s.sleeps}</li>
           {s.features.map((f) => <li>{f}</li>)}
+          <li class="card-note">{stairsNote}</li>
           {s.note && <li class="card-note">{s.note}</li>}
         </ul>
         <div class="price" style={`--i:${i}`}>
@@ -301,7 +306,7 @@ const ld = {
       {included.map((i) => <span>{i}</span>)}
     </div>
     <p class="terms-offer"><strong>{bulkOffer}</strong> <a href="#contact">Contact reservations</a></p>
-    <p style="margin-top:12px;font-size:14px;color:#4a5752">Prices include 12% GST and may vary on holidays and special events. {paymentTerms} Washrooms are shared, 40–50 m from the cabins, with hot water.</p>
+    <p style="margin-top:12px;font-size:14px;color:#4a5752">Prices include 12% GST and may vary on holidays and special events. {paymentTerms} No attached washrooms: common washrooms are shared, 40–50 m from the cabins and tents, with hot water.</p>
   </div>
 </section>
 
@@ -452,7 +457,31 @@ const ld = {
       <span class="eyebrow">Good to know</span>
       <h2 class="h2">Before you <em>pack</em></h2>
       <p>Glamping in the hills is part cabin, part camping. Here is what guests ask us most.</p>
-      <a href="#contact" class="textlink">Ask us anything</a>
+      <div class="ask" id="ask" data-whatsapp={site.whatsapp} data-name={site.name}>
+        <button type="button" class="textlink ask-toggle" id="ask-toggle" aria-expanded="false" aria-controls="ask-form">Ask us anything</button>
+        <form class="ask-form" id="ask-form" novalidate>
+          <p class="ask-title">Didn&rsquo;t find your answer? Ask us</p>
+          <label class="field"><span class="label">Name *</span>
+            <input name="name" autocomplete="name" maxlength="120" aria-describedby="ask-err-name" />
+            <span class="ask-error" id="ask-err-name" hidden></span>
+          </label>
+          <label class="field"><span class="label">Phone *</span>
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+91" aria-describedby="ask-err-phone" />
+            <span class="ask-error" id="ask-err-phone" hidden></span>
+          </label>
+          <label class="field"><span class="label">Email (optional)</span>
+            <input name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="ask-err-email" />
+            <span class="ask-error" id="ask-err-email" hidden></span>
+          </label>
+          <label class="field"><span class="label">Your question *</span>
+            <textarea name="question" rows="4" maxlength="1000" aria-describedby="ask-err-question"></textarea>
+            <span class="ask-error" id="ask-err-question" hidden></span>
+          </label>
+          <div class="ask-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <button class="btn-ink" type="submit">Send</button>
+          <div class="ask-status" id="ask-status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
     </div>
     <div class="faq-list">
       {faqs.map((f) => (
@@ -502,17 +531,17 @@ const ld = {
   </div>
 </footer>
 
-<aside class="offer" id="offer" data-visible="false" aria-label="Weekend bonfires">
+<aside class="offer" id="offer" data-visible="false" aria-label="Read the FAQs before booking">
   <button class="offer-close" id="offer-close" aria-label="Dismiss">✕</button>
-  <span class="eyebrow">Every weekend</span>
-  <span class="title">Bonfire <em>nights</em></span>
-  <span class="when">Fri–Sun · 8 pm · included</span>
-  <span class="body">Shared fire and music, Friday to Sunday from 8 pm. Included with every stay.</span>
-  <a href="#reserve" class="textlink">Book a weekend</a>
+  <span class="eyebrow">Before you book</span>
+  <span class="title">Read our <em>FAQs</em></span>
+  <span class="body">Stairs, shared washrooms, payment, what to bring: the answers most guests ask us about.</span>
+  <a href="#faq" class="textlink">Go to the FAQs</a>
 </aside>
 
 <script>
   import '../scripts/booking.js';
+  import '../scripts/ask.js';
 </script>
 <script is:inline>
 (() => {

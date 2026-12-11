@@ -23,9 +23,10 @@ export function fromPrices(page) {
 }
 
 export class ApiError extends Error {
-    constructor(message, status) {
+    constructor(message, status, fields = {}) {
         super(message);
         this.status = status;
+        this.fields = fields; // the server's words for each box, { phone: '...' }
     }
 }
 
@@ -65,7 +66,8 @@ export function createClient({ base, shop, timeoutMs = 15000, fetchImpl = global
         let data = null;
         try { data = await response.json(); } catch { /* not JSON */ }
         if (!response.ok) {
-            throw new ApiError(data?.detail?.message || 'Something went wrong. Please try again or contact reservations.', response.status);
+            throw new ApiError(data?.detail?.message || 'Something went wrong. Please try again or contact reservations.',
+                response.status, data?.detail?.errors || {});
         }
         return data;
     }
@@ -81,5 +83,6 @@ export function createClient({ base, shop, timeoutMs = 15000, fetchImpl = global
         hold: (body) => call('/holds', { body }),
         release: (hold) => call('/holds/release', { body: { hold }, keepalive: true }),
         book: (body) => call('/bookings', { body }),
+        enquire: (body) => call('/enquiries', { body }),
     };
 }
