@@ -457,31 +457,6 @@ const ld = {
       <span class="eyebrow">Good to know</span>
       <h2 class="h2">Before you <em>pack</em></h2>
       <p>Glamping in the hills is part cabin, part camping. Here is what guests ask us most.</p>
-      <div class="ask" id="ask" data-whatsapp={site.whatsapp} data-name={site.name}>
-        <button type="button" class="textlink ask-toggle" id="ask-toggle" aria-expanded="false" aria-controls="ask-form">Ask us anything</button>
-        <form class="ask-form" id="ask-form" novalidate>
-          <p class="ask-title">Didn&rsquo;t find your answer? Ask us</p>
-          <label class="field"><span class="label">Name *</span>
-            <input name="name" autocomplete="name" maxlength="120" aria-describedby="ask-err-name" />
-            <span class="ask-error" id="ask-err-name" hidden></span>
-          </label>
-          <label class="field"><span class="label">Phone *</span>
-            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+91" aria-describedby="ask-err-phone" />
-            <span class="ask-error" id="ask-err-phone" hidden></span>
-          </label>
-          <label class="field"><span class="label">Email (optional)</span>
-            <input name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="ask-err-email" />
-            <span class="ask-error" id="ask-err-email" hidden></span>
-          </label>
-          <label class="field"><span class="label">Your question *</span>
-            <textarea name="question" rows="4" maxlength="1000" aria-describedby="ask-err-question"></textarea>
-            <span class="ask-error" id="ask-err-question" hidden></span>
-          </label>
-          <div class="ask-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-          <button class="btn-ink" type="submit">Send</button>
-          <div class="ask-status" id="ask-status" role="status" aria-live="polite"></div>
-        </form>
-      </div>
     </div>
     <div class="faq-list">
       {faqs.map((f) => (
@@ -492,6 +467,30 @@ const ld = {
           {f.after && <p>{f.after}</p>}
         </details>
       ))}
+    </div>
+    <div class="ask" id="ask" data-whatsapp={site.whatsapp} data-name={site.name}>
+      <form class="ask-form" id="ask-form" novalidate>
+        <p class="ask-title">Didn&rsquo;t find your answer? Ask us</p>
+        <label class="field"><span class="label">Name *</span>
+          <input name="name" autocomplete="name" maxlength="120" aria-describedby="ask-err-name" />
+          <span class="ask-error" id="ask-err-name" hidden></span>
+        </label>
+        <label class="field"><span class="label">Phone *</span>
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+91" aria-describedby="ask-err-phone" />
+          <span class="ask-error" id="ask-err-phone" hidden></span>
+        </label>
+        <label class="field"><span class="label">Email (optional)</span>
+          <input name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="ask-err-email" />
+          <span class="ask-error" id="ask-err-email" hidden></span>
+        </label>
+        <label class="field"><span class="label">Your question *</span>
+          <textarea name="question" rows="4" maxlength="1000" aria-describedby="ask-err-question"></textarea>
+          <span class="ask-error" id="ask-err-question" hidden></span>
+        </label>
+        <div class="ask-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <button class="btn-ink" type="submit">Send</button>
+        <div class="ask-status" id="ask-status" role="status" aria-live="polite"></div>
+      </form>
     </div>
   </div>
 </section>
@@ -612,7 +611,9 @@ const ld = {
     if (!heroEl || !header) return;
     const hero = sections.find((s) => s.el === heroEl);
     const span = Math.max(hero.h - vh, 1); // the pinned stretch of the hero
-    const nextPage = hero.top + hero.h - y <= headerH + 1;
+    // the bar (Menu, FAQs, Book) shows as soon as the name has slid up into its
+    // place, not only once the whole opening photo has gone
+    const nextPage = y >= span - 2 || hero.top + hero.h - y <= headerH + 1;
     if (header.classList.contains('is-hidden') === nextPage) header.classList.toggle('is-hidden', !nextPage);
     if (y > hero.top + hero.h + vh) return; // hero long gone: nothing else to update
     // fade the headline before it slides under the small logo

@@ -10,7 +10,6 @@ import { ApiError, createClient } from './wiseorder.js';
 
 const panel = document.querySelector('#ask');
 const form = panel.querySelector('#ask-form');
-const toggle = panel.querySelector('#ask-toggle');
 const status = panel.querySelector('#ask-status');
 const sendButton = form.querySelector('button[type="submit"]');
 
@@ -21,21 +20,6 @@ const shop = import.meta.env.PUBLIC_WISEORDER_SHOP;
 const api = apiUrl && shop ? createClient({ base: apiUrl, shop }) : null;
 
 const BOXES = ['name', 'phone', 'email', 'question'];
-
-// ── on a phone the panel is folded behind "Ask us anything" ─────────────────
-const open = () => {
-    panel.classList.add('is-open');
-    toggle.setAttribute('aria-expanded', 'true');
-};
-toggle.addEventListener('click', () => {
-    const opening = !panel.classList.contains('is-open');
-    panel.classList.toggle('is-open', opening);
-    toggle.setAttribute('aria-expanded', String(opening));
-    if (opening) form.elements.namedItem('name').focus();
-});
-// "Ask us!" under the booking bar, and any other link to the panel, opens it.
-document.querySelectorAll('[data-open-ask]').forEach((link) => link.addEventListener('click', open));
-if (location.hash === '#ask') open();
 
 // ── checking the boxes ──────────────────────────────────────────────────────
 function phoneProblem(raw) {

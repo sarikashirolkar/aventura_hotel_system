@@ -613,8 +613,7 @@ html:not(.js) .act-panel .act-panel-inner { visibility: visible; }
 .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: clamp(32px, 6vw, 96px); align-items: start; }
 /* the question panel (ask.js): open on wide screens; folded behind "Ask us anything" on phones */
 .ask { scroll-margin-top: 90px; }
-.ask-toggle { background: none; border: 0; border-bottom: 1px solid currentColor; color: inherit; cursor: pointer; padding: 0 0 6px; min-height: 32px; }
-.ask-form { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--rule); background: var(--paper); }
+.ask-form { display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--rule); background: var(--paper); }
 .ask-title { font: italic 400 22px var(--serif); line-height: 1.25; }
 .ask-form .field { flex: none; }
 .ask-form textarea {
@@ -632,8 +631,14 @@ html:not(.js) .act-panel .act-panel-inner { visibility: visible; }
   background: var(--accent); color: var(--on-accent); font: 500 11px var(--sans); letter-spacing: .2em; text-transform: uppercase;
 }
 .ask-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-@media (max-width: 759px) { .ask:not(.is-open) .ask-form { display: none; } }
-@media (min-width: 760px) { .ask-toggle { display: none; } }
+/* the panel comes after the questions on a phone; on a wide screen it sits
+   in the left column, under the heading */
+@media (min-width: 760px) {
+  .faq-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+  .faq-grid > .stack { grid-column: 1; grid-row: 1; }
+  .faq-grid > .faq-list { grid-column: 2; grid-row: 1 / span 2; }
+  .faq-grid > .ask { grid-column: 1; grid-row: 2; align-self: start; }
+}
 
 /* ---------- footer ---------- */
 .footer { padding: clamp(56px, 8vw, 104px) var(--pad-x) 32px; font-size: 15px; }
@@ -1001,3 +1006,20 @@ dialog.gal::backdrop { background: var(--ink); }
 }
 @keyframes gal-in { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
 @keyframes gal-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* top bar on small phones: Menu, the name, FAQs and Book must all fit.
+   The "Menu" word hides (the bars stay, and screen readers still hear it) and
+   the name gives up exact centring so FAQs + Book keep their room. */
+@media (max-width: 480px) {
+  .header { grid-template-columns: auto 1fr auto; }
+  .menu-btn { min-width: 44px; }
+  .menu-btn > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wordmark { justify-self: center; }
+}
+@media (max-width: 374px) {
+  .wordmark span { font-size: 18px; letter-spacing: .1em; }
+  .wordmark small { letter-spacing: .28em; }
+  .header-actions { gap: 6px; }
+  .header-link { padding: 0 8px; letter-spacing: .08em; }
+  .btn-accent { padding: 0 10px; letter-spacing: .12em; }
+}
