@@ -229,6 +229,7 @@ export const nearby = [
 // [owner 1 Dec 2026] how guests pay, and the direct-booking group discount
 // [manager Dec 2026] a guest turned back on arrival because of the climb
 export const stairsNote = 'Every stay sits up the hillside: reaching it means climbing stairs up two levels. Not suited to guests who find steps or long walks hard.';
+export const cancellationPolicyPdf = '/docs/aventura-cancellation-policy.pdf';
 export const paymentTerms = 'We collect 100% of the stay as an advance by bank transfer, 24 hours before arrival.';
 export const bulkOffer = 'Booking more than 10 rooms? Book directly with us and get 10% off.';
 
@@ -298,15 +299,24 @@ export const faqs: { q: string; a: string; list?: string[]; link?: { href: strin
   },
   {
     q: 'What is your cancellation policy?',
-    // [owner 1 Dec 2026] the owner's five clauses, in their order
-    a: '',
+    // [owner 12 Dec 2026] new Cancellation & Rescheduling Policy (public/docs/aventura-cancellation-policy.pdf)
+    a: 'It depends on the season and how early you cancel. Read the full',
+    link: { href: cancellationPolicyPdf, label: 'Cancellation & Rescheduling Policy (PDF)' },
     list: [
-      'A 100% refund is processed if you cancel 7 days before check-in.',
-      'A 100% refund is processed if there is a lockdown or travel restrictions due to Covid-19.',
-      'No refund is given other than in the cases above.',
-      'If you cancel 3 to 7 days before check-in with a valid reason, you get a reschedule voucher of the same value, valid for three months, depending on availability.',
-      'If you booked in the off-season and use the reschedule voucher in season, you pay the difference to use the voucher.',
+      'Regular season: cancel 7 or more days before check-in for a full refund, less payment gateway charges. Cancel 3 to 6 days before and there is no refund, but you get a reschedule voucher of the same value, valid for 3 months. Less than 3 days before, or a no-show, is non-refundable, with no voucher.',
+      'Peak season (20 December to 5 January, long weekends and festival dates): cancel 15 or more days before check-in for a full refund, less payment gateway charges. Cancel 7 to 14 days before and you get a reschedule voucher of the same value, valid for 3 months on non-peak dates only. Less than 7 days before, or a no-show, is non-refundable, with no voucher.',
+      'Cancel in writing, by WhatsApp or email. The time we receive your message decides which of the above applies.',
+      'Approved refunds go back to your original payment method within 7 to 10 working days.',
+      'Leaving early or arriving late: unused nights and services are not refunded.',
     ],
+  },
+  {
+    q: 'Can I change my dates?',
+    a: 'Yes, once and free of charge, if you ask at least 7 days before check-in and the new dates are available. If the new dates cost more, you pay the difference; if they cost less, the difference is not refunded. Reschedule vouchers can be used once within 3 months, cannot be exchanged for cash, and depend on availability. If a voucher from an off-season booking is used in peak season, you pay the difference.',
+  },
+  {
+    q: 'What if the weather is bad or the roads are closed?',
+    a: 'Normal Ooty weather, including rain, fog and cold, is not a reason to cancel. If the authorities close the roads or issue an official advisory that stops you travelling to us, you can reschedule or take a voucher; please share proof where you can. If we ever have to cancel your booking ourselves, you choose a full refund or a free reschedule.',
   },
   {
     q: 'Is Aventura plastic-free?',

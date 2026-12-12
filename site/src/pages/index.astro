@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Photo from '../components/Photo.astro';
 import Slideshow from '../components/Slideshow.astro';
-import { site, stays, included, activities, cafe, nearby, faqs, gallery, moments, paymentTerms, bulkOffer, reviews, stairsNote } from '../data/site';
+import { site, stays, included, activities, cafe, nearby, faqs, gallery, moments, paymentTerms, bulkOffer, reviews, stairsNote, cancellationPolicyPdf } from '../data/site';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
@@ -170,7 +170,7 @@ const ld = {
         </label>
         <div class="booking-actions booking-footer">
           <button class="btn-ink" type="submit">Confirm booking</button>
-          <span>{paymentTerms}</span>
+          <span>{paymentTerms} By booking you agree to our <a href={pub(cancellationPolicyPdf)} target="_blank" rel="noopener">cancellation policy</a>.</span>
         </div>
       </form>
       <div class="booking-actions" id="booking-help" hidden>
@@ -466,7 +466,7 @@ const ld = {
       {faqs.map((f) => (
         <details>
           <summary>{f.q}</summary>
-          {f.a && <p>{f.a}{f.link && <> <a href={f.link.href} target="_blank" rel="noopener">{f.link.label}</a>.</>}</p>}
+          {f.a && <p>{f.a}{f.link && <> <a href={/^https?:/.test(f.link.href) ? f.link.href : pub(f.link.href)} target="_blank" rel="noopener">{f.link.label}</a>.</>}</p>}
           {f.list && <ol class="faq-ol">{f.list.map((item) => <li>{item}</li>)}</ol>}
           {f.after && <p>{f.after}</p>}
         </details>
@@ -531,6 +531,7 @@ const ld = {
     <div class="legal">
       <span>© {new Date().getFullYear()} {site.fullName}, Ooty</span>
       <span class="legal-links">
+        <a href={pub(cancellationPolicyPdf)} target="_blank" rel="noopener">Cancellation policy</a>
         <a href={reviews.aventura.href} target="_blank" rel="noopener">Leave a Google review</a>
         <a href={site.instagram.url} target="_blank" rel="noopener">Instagram {site.instagram.handle}</a>
       </span>
