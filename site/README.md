@@ -17,6 +17,8 @@ npm run build     # outputs the static site in dist/
 - Anma menu PDF → `public/docs/anma-menu.pdf`
 
 ## Booking
+**On now: LetsBook.** When `PUBLIC_LETSBOOK_URL` is set (`.env.production`), the booking bar opens that page with the dates and guests filled in (`src/scripts/letsbook.js`), the top **Book** button opens it straight away for tonight (Ooty time), 2 adults, no children, and nothing is booked in WiseOrder. Remove it to go back to booking on this page through WiseOrder, as described below.
+
 The booking form talks to WiseOrder's public stay-page API: availability, a 15-minute hold on the rooms, then the booking (pay at the property). WiseOrder computes every price; the page only shows its numbers. Code: `src/scripts/booking.js` (page) and `src/scripts/wiseorder.js` (API client).
 
 Build-time environment variables:

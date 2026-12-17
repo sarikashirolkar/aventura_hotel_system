@@ -1,3 +1,4 @@
+import { letsbookUrl, tonight } from './letsbook.js';
 import { ApiError, createClient, fromPrices, guestsPerRoom, nightsBetween, replyTotalPaise, roomsFor } from './wiseorder.js';
 
 const section = document.querySelector('#reserve');
@@ -24,6 +25,20 @@ const apiUrl = import.meta.env.PUBLIC_WISEORDER_API_URL;
 const shop = import.meta.env.PUBLIC_WISEORDER_SHOP;
 // Enquiry only (WhatsApp / call / email) unless WiseOrder is configured and booking is not switched off.
 const bookingOff = import.meta.env.PUBLIC_BOOKING_API_URL === 'off' || !apiUrl || !shop;
+// Set: the bar opens LetsBook with the dates and guests filled in, and nothing is
+// held or booked in WiseOrder. Unset: booking works here as before.
+const letsbook = import.meta.env.PUBLIC_LETSBOOK_URL || '';
+
+// The top "Book" button goes straight to LetsBook: tonight, 2 adults, no
+// children. The date is worked out on the tap, so a page left open overnight
+// still opens on the right day.
+document.querySelectorAll('[data-letsbook-quick]').forEach((a) => {
+    const point = () => { a.href = letsbookUrl(letsbook, { ...tonight(), adults: 2, children: 0 }); };
+    point();
+    a.addEventListener('pointerdown', point);
+    a.addEventListener('click', point);
+});
+const roomsNote = section.querySelector('#booking-rooms-note');
 const api = bookingOff ? null : createClient({ base: apiUrl, shop });
 
 // The room cards' "From ₹… / night" follow the prices set in the WiseOrder
@@ -76,6 +91,12 @@ function syncParty() {
         option.disabled = Number(option.value) > adults;
     }
     if (Number(childCount.value) > adults) childCount.value = String(adults);
+    if (letsbook) { // it asks for the rooms itself, and takes no ages
+        const rooms = roomsFor(adults, Number(childCount.value));
+        roomsNote.hidden = rooms < 2;
+        roomsNote.textContent = `Your group needs about ${rooms} rooms. The next page starts with 1 room, so please add the rest there.`;
+        return;
+    }
     while (ages.childElementCount > Number(childCount.value)) ages.lastElementChild.remove();
     while (ages.childElementCount < Number(childCount.value)) {
         const field = document.createElement('label');
@@ -196,6 +217,12 @@ for (const button of adultButtons) {
 
 search.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (letsbook) {
+        window.location.assign(letsbookUrl(letsbook, {
+            checkIn: arrival.value, checkOut: departure.value, adults, children: Number(childCount.value),
+        }));
+        return;
+    }
     if (pending) return;
     const childAges = [...ages.querySelectorAll('select')].map(({ value }) => Number(value));
     const stay = {

@@ -205,6 +205,8 @@ section { scroll-margin-top: 64px; }
 .booking fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .booking [hidden] { display: none; }
 .booking-ask { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; font-size: 15px; color: var(--ink); }
+.booking-next { margin-top: 14px; font-size: 15px; color: var(--ink-2); }
+.booking-next a { text-decoration: underline; text-underline-offset: 3px; }
 .booking-ages { min-width: 0; }
 .booking-ages .field { flex: 0 0 120px; }
 .field { flex: 1 1 170px; display: flex; flex-direction: column; gap: 6px; }
@@ -827,7 +829,7 @@ html:not(.js) .act-panel .act-panel-inner { visibility: visible; }
   /* phone form as a tidy grid: dates side by side, stay full width, guests side by side */
   .booking-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 10px; align-items: end; }
   .booking .field { min-width: 0; }
-  .booking .field:nth-of-type(3) { grid-column: 1 / -1; } /* stay */
+  .booking .field-stay { grid-column: 1 / -1; } /* stay */
   .booking .stepper { justify-content: space-between; }
   .booking-ages { grid-column: 1 / -1; }
   .booking .btn-ink { grid-column: 1 / -1; width: 100%; }
